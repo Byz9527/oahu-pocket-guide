@@ -22,9 +22,9 @@ const hoursByPlace={
   note:['最后预约场次 16:00，须按预约时段进园。','Last reservation starts at 16:00. Enter within your booked window.']
  },
  kayak:{
-  hint:['按向导预约时间集合','Meet at your booked time'],
-  note:['12 月 Kualoa 公园救生员通常仅周末和假日 08:00–18:30 值班。另向向导确认出发、返程与海况。','In December, Kualoa park lifeguards normally work weekends and holidays 08:00–18:30. Confirm departure, return and conditions with your guide.'],
-  source:guardUrl
+  hint:['Active Oahu 周一至周六 08:00–17:00 · 另约取艇','Active Oahu Mon–Sat 08:00–17:00 · book pickup separately'],
+  note:['以上是租艇店营业时间。Active Oahu 周日休息。Kailua Beach Adventures 周日去 Kualoa 要用车运艇，12:00 前须从 Kailua 店出发，开到公园约 30 分钟。不租车请先确认能否送艇、回收或安排向导。12 月公园救生员通常仅周末和假日 08:00–18:30 值班。','Shop hours only. Active Oahu closes Sundays. On Sundays, Kailua Beach Adventures requires a vehicle and departure from its Kailua shop before noon for Kualoa, about a 30-minute drive. Without a car, arrange gear delivery and return or confirm a guide. December park lifeguards usually work weekends and holidays 08:00–18:30.'],
+  source:'https://activeoahutours.com/faq/'
  },
  pillbox:{hint:['建议白天徒步 · 先查步道公告','Daylight hike · check trail notices']},
  snorkel:{daily:'08:00–18:30',kind:'guard',source:guardUrl,
@@ -104,9 +104,21 @@ function scheduleFor(id,date){
  const [start,end]=hours.split('–');
  return {start,end,hours,last}
 }
+function kayakLinks(){
+ return `<div class="kayakLinks">${link(hoursByPlace.kayak.source,tr('Active Oahu 营业时间','Active Oahu hours')+I('out'),'text')}
+ ${link('https://www.kailuabeachadventures.com/sunday-funday',tr('Kailua Beach Adventures 周日规则','Kailua Beach Adventures Sunday rules')+I('out'),'text')}
+ ${link('https://www.kailuabeachadventures.com/kayaking-chinamans-hat-mokolii-kualoa',tr('取艇与运送要求','Pickup and transport')+I('out'),'text')}</div>`
+}
 function hourCheck(place,date,time=''){
  const rule=hoursByPlace[place.id],slot=scheduleFor(place.id,date);
  const prefix=rule.estimate?tr('参考 · ','Approx. · '):'';
+ if(place.id==='kayak'){
+  if(new Date(date+'T12:00:00Z').getUTCDay()===0)return {
+   title:tr('Active Oahu 周日休息','Active Oahu closed Sundays'),warning:true,
+   message:tr('Kailua Beach Adventures 须用车运艇，12:00 前从店里出发。','Kailua Beach Adventures requires a vehicle. Leave the shop before noon.')
+  };
+  if(time&&(time<'08:00'||time>='17:00'))return {title:slot.hint,message:tr('超出租艇店营业时间，请确认取还艇安排。','Outside shop hours. Confirm pickup and return.'),warning:true}
+ }
  if(slot.hint)return {title:slot.hint};
  if(slot.closed)return {title:prefix+slot.label,warning:true};
  const {start,end,hours,last}=slot;
@@ -172,7 +184,8 @@ function hoursDetails(p,date){
  ${weeklyHours(rule)}
  ${cutoff?`<p>${cutoff}</p>`:''}
  ${rule.note||note?`<p>${note} ${rule.note?L(rule.note):''}</p>`:''}
- ${rule.guards?link(guardUrl,tr('救生员值班表','Lifeguard schedule')+I('out'),'text'):''}
+ ${p.id==='kayak'?kayakLinks():''}
+ ${rule.guards||p.id==='kayak'?link(guardUrl,tr('救生员值班表','Lifeguard schedule')+I('out'),'text'):''}
  </section>`
 }
 
@@ -205,7 +218,7 @@ function previewHours(){
  const alternatives=currentTrip().days.filter(d=>d.id!==day.id&&!hourCheck(p,d.date,fields.time.value).warning&&
   ((form.dataset.edit==='true'&&d.id===form.dataset.original)||!d.stops.some(s=>s.place===p.id)));
  $('#hoursPreview').innerHTML=line+(result.warning&&alternatives.length?
-  `<small>${tr('可改到以下日期','Other dates to try')}</small><div class="row wrap">${alternatives.map(d=>`<button type="button" class="pill" data-switchdate="${esc(d.id)}">${esc(fmtDay(d))}</button>`).join('')}</div>`:'')
+  `<small>${tr('其他可考虑的日期，需另查余位','Dates to check for availability')}</small><div class="row wrap">${alternatives.map(d=>`<button type="button" class="pill" data-switchdate="${esc(d.id)}">${esc(fmtDay(d))}</button>`).join('')}</div>`:'')
 }
 document.addEventListener('click',event=>{
  const button=event.target.closest('button');

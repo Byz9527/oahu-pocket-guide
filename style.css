@@ -48,3 +48,23 @@ dialog{padding:0;border:0;background:white;color:var(--ink);border-radius:23px;w
 #hoursDateForm{margin-top:18px}
 #hoursDateForm input{min-width:0}
 @media(max-width:365px){.hoursToolbar .text{font-size:13px}.stopRow .mini img{width:45px;height:46px}.dayPanel{padding-inline:12px}}
+
+.leg{display:block;width:100%;text-align:left;border-radius:12px;background:#eef6f3;padding:9px 11px;margin:0 0 8px;line-height:1.5}
+.leg+.stopRow{border:0}
+.legTop,.legResultRow>div{display:flex;justify-content:space-between;align-items:center;gap:6px;flex-wrap:wrap}
+.legTop{font-size:13px;color:var(--teal);font-weight:650}
+.legTimes{display:flex;gap:3px 13px;flex-wrap:wrap;font-size:14px;margin-top:3px;font-variant-numeric:tabular-nums}
+.legTimes span{white-space:nowrap}
+.leg small,.leg strong,.legResultRow strong{display:block;margin-top:4px}
+.leg strong,.legResultRow strong{font-size:13px;color:#953c16}
+.compareDay{margin-bottom:6px}
+.legFields{display:grid;grid-template-columns:minmax(0,1.22fr) minmax(0,1fr);gap:8px}
+#legCheck .field,#legCheck select,#legCheck input{min-width:0;max-width:100%}
+#legCheck input{padding-inline:6px}
+.legResultRow{padding:6px 0;border-top:1px solid var(--edge);font-variant-numeric:tabular-nums}
+.legResultRow>span{font-size:14px;color:var(--muted)}
+.routeSources{display:block;margin:8px 0 16px;font-size:12px}
+.routeSources a{text-decoration:underline;text-underline-offset:2px}
+.kayakLinks{display:grid;justify-items:start}
+.kayakLinks a.text{font-size:14px;white-space:normal}
+@media(max-width:365px){.legFields{grid-template-columns:minmax(0,1fr)}}

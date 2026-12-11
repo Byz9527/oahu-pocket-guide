@@ -66,20 +66,22 @@ function dayCard(d){
  <div class="bar"><b class="dayDate">${esc(fmtDay(d))}</b><button class="text" data-day="${esc(d.id)}">${tr('编辑','Edit')}</button></div>
  <h2>${esc(dayTitle(d))}</h2>
  ${dayNote(d)?`<p class="dayNote">${esc(dayNote(d))}</p>`:''}
- ${d.stops.map(({place,time})=>{
+ ${d.stops.map(({place,time},idx)=>{
   const p=byId(place);if(!p)return '';
-  return `<div class="stopRow"><button class="mini" data-place="${p.id}" data-visitdate="${esc(d.date)}"><img loading="lazy" src="img/${p.img}.webp" alt=""><span>${time?`<b class="stopTime">${esc(time)}</b> `:''}${esc(title(p))}<small>${isChat(place)?tr('群聊计划 · ','Group pick · '):''}${price(p)} · ${mins(p.d)}</small>${hoursLine(p,d.date,time)}</span></button><button class="round editStop" data-editstop="${place}" data-which="${esc(d.id)}" aria-label="${tr('修改','Edit')} ${esc(title(p))}">•••</button></div>`
+  return `${idx?legLine(d,idx):''}<div class="stopRow"><button class="mini" data-place="${p.id}" data-visitdate="${esc(d.date)}"><img loading="lazy" src="img/${p.img}.webp" alt=""><span>${time?`<b class="stopTime">${esc(time)}</b> `:''}${esc(title(p))}<small>${isChat(place)?tr('群聊计划 · ','Group pick · '):''}${price(p)} · ${mins(p.d)}</small>${hoursLine(p,d.date,time)}</span></button><button class="round editStop" data-editstop="${place}" data-which="${esc(d.id)}" aria-label="${tr('修改','Edit')} ${esc(title(p))}">•••</button></div>`
  }).join('')}
+ ${d.stops.length?`<button class="text compareDay" data-compare="${esc(d.id)}">${tr('比较任意两站','Compare any two stops')} ›</button>`:''}
  <button class="btn tint full" data-choosestop="${esc(d.id)}">＋ ${tr('添加地点','Add place')}</button></section>`
 }
 function planPage(){
  const doc=currentTrip(),days=doc?.days||[];
  const heading=groupMode?tr('同行计划','Group plan'):tr('我的计划','My plan');
- return intro(heading,groupMode?tr('夏威夷当地时间。群聊标记保留原讨论内容，预订请自行确认。','Hawaiʻi time. Group picks reflect the original discussion. Check bookings separately.'):tr('按夏威夷当地时间安排。个人计划只保存在本机。','Use Hawaiʻi local time. Your personal plan stays on this device.'))+teamBar()+`<div id="days">
+ return intro(heading,groupMode?tr('同行草稿 · 夏威夷时间。时间和顺序暂定，按当天情况调整。群聊标记仅供参考。','Group draft · Hawaiʻi time. Times, order and group picks are tentative.'):tr('个人草稿 · 夏威夷时间。可以随时调整，只保存在本机。','Personal draft · Hawaiʻi time. Edit freely on this device.'))+teamBar()+`<div id="days">
  ${!doc?`<div class="panel empty">${tr('等待加载同行计划','Waiting for the group plan')}<p><button class="text" data-syncnow>${tr('重试','Retry')}</button></p></div>`:`
  <div class="bar section"><b>${days.length?esc(days[0].date.slice(0,4))+' · HST':tr('还没有安排','No dates yet')}</b><button class="pill primary" data-day="">＋ ${tr('添加日期','Add day')}</button></div>
  ${groupMode&&doc.picks.length?`<div class="panel picks"><div class="bar"><b>${tr('原群聊计划','Original group picks')}</b><button data-allpicks class="text">${tr('查看地点','See places')}</button></div><div class="row wrap">${doc.picks.map(byId).filter(Boolean).map(p=>`<button class="pill" data-place="${p.id}">${esc(title(p))}</button>`).join('')}</div></div>`:''}
  <div class="grid daysGrid">${days.map(dayCard).join('')}</div>
+ ${days.some(d=>d.stops.length>1)?`<p class="small">${tr('公交为白天班表抽样，路程均为估算。点两站之间的时间可试算到达时间。','Travel estimates use daytime bus samples. Tap between stops to try a departure time.')}</p>${routeSources()}`:''}
  ${!days.length?`<div class="panel empty">${I('plan')}<h3>${tr('从想去的地方开始','Start with a place')}</h3><p class="small">${tr('在地点详情里点「加入计划」，也可以先在这里添加日期。','Choose “Add to plan” on any place or add a day above.')}</p><button class="text" data-page="explore">${tr('浏览地点','Explore')}</button></div>`:''}`}
  </div>${!hasGroup()?`<div class="notice foot">${tr('收到同行邀请？请用私人链接或二维码在此浏览器打开。','Invited to a group? Open its private link or QR code in this browser.')}</div>`:''}`
 }
@@ -107,7 +109,7 @@ function stopForm(place,day,edit=false){
  <b>${groupMode?tr('同行共享','Group'):tr('仅自己','Personal')}</b>
  <label class="field">${tr('日期','Day')}<select name="day">${days.map(v=>`<option value="${esc(v.id)}" ${d.id===v.id?'selected':''}>${esc(fmtDay(v)+' '+dayTitle(v))}</option>`).join('')}</select></label>
  <label class="field">${tr('地点','Place')}<select name="place" ${place?'disabled':''}>${places.map(p=>`<option value="${p.id}" ${p.id===place?'selected':''}>${esc(title(p))}${saved.has(p.id)?' ♥':''}</option>`).join('')}</select></label>
- <label class="field">${tr('时间 · 可留空','Time · optional')}<input type="time" name="time" value="${esc(item?.time||'')}"></label>
+ <label class="field">${tr('暂定时间 · 可留空','Tentative time · optional')}<input type="time" name="time" value="${esc(item?.time||'')}"></label>
  <div id="hoursPreview" aria-live="polite"></div>
  <button class="btn primary">${tr('保存到计划','Save to plan')}</button>
  ${edit?`<div class="split"><button type="button" class="btn" data-move="-1" ${idx<1?'disabled':''}>${tr('上移','Move up')}</button><button type="button" class="btn" data-move="1" ${idx>=d.stops.length-1?'disabled':''}>${tr('下移','Move down')}</button></div><button class="btn danger" type="button" data-removestop>${tr('从当天移除','Remove from day')}</button>`:`<button type="button" class="btn" data-newday>${tr('另选新日期','Add another day')}</button>`}
