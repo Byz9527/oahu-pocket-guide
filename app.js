@@ -57,7 +57,7 @@ const price=p=>!p.p?tr('待确认','TBD'):!p.p[1]?tr('免费','Free'):(p.verifie
 const mins=a=>a?a.join('–').replace(/^(\d+)–\1$/,'$1')+tr(' 分钟',' min'):'—';
 const visitorGuide='https://www.thebus.org/Updates/WaikikiVisitorGuide.asp';
 const busHints={utv:'42 / E / W → Ala Moana Center → 60',kailua:'42 / E / W → Ala Moana Center → 67 → Kailua/Hahani → 671',aquarium:'14 / 200',zoo:'2 / 8 / 42 / E / W → Diamond Head',art:'2',bishop:'2',palace:'2 / 13 / E → Hotel/Alakea',alaBeach:'42 / E / W → Ala Moana Center',ala:'42 / E / W → Ala Moana Center'};
-const map=(p,mode)=>'https://www.google.com/maps/'+(mode?'dir/?'+new URLSearchParams({api:1,...(originText?{origin:originText}:{}),destination:p.q,travelmode:mode}):'search/?'+new URLSearchParams({api:1,query:p.q}));
+const map=(p,mode)=>'https://www.google.com/maps/'+(mode?'dir/?'+new URLSearchParams({api:1,...(navigationStart()?{origin:navigationStart()}:{}),destination:p.q,travelmode:mode}):'search/?'+new URLSearchParams({api:1,query:p.q}));
 const timeHST=(d=new Date())=>d.toLocaleTimeString('en-GB',{timeZone:'Pacific/Honolulu',hour:'2-digit',minute:'2-digit'});
 function toast(s){const t=$('#toast');(dialog.open?sheet:document.body).append(t);t.textContent=s;clearTimeout(toastTimer);toastTimer=setTimeout(()=>t.textContent='',2400)}
 function modal(name,body){
@@ -69,7 +69,6 @@ dialog.onclose=()=>{if($('#toast'))document.body.append($('#toast'))};
 function nav(){
  $('nav').innerHTML=Object.entries(pages).map(([k,v])=>`<button data-page="${k}" ${k===page?'class="active" aria-current="page"':''}><span>${I(k)}${k==='saved'&&saved.size?`<i>${saved.size}</i>`:''}</span>${L(v)}</button>`).join('')
 }
-function originName(){return originText||tr('当前位置','Current location')}
 function header(){
  document.documentElement.lang=tr('zh-CN','en');
  document.title='Oʻahu · '+tr('欧胡岛漫游','Island Guide');
@@ -77,7 +76,7 @@ function header(){
 }
 function render(){
  header();nav();
- $('#routeStart').innerHTML=`<button class="originLine" data-origin>${I('pin')}<b>${tr('起点','From')}</b><span>${esc(originName())}</span><em>${tr('更改','Edit')}</em></button>`;
+ paintOrigin();
  main.innerHTML=({explore,plan:planPage,bus:transportPage,saved:savedPage,live:weatherPage,more:toolsPage})[page]();
  if(page==='explore'||page==='saved')drawCards();
  if(page==='more')drawBudget();
@@ -87,14 +86,15 @@ function render(){
 function go(k){dialog.close();page=k;render();window.scrollTo(0,0);if(k==='live')refresh()}
 function heart(p){return `<button class="fav round" data-save="${p.id}" aria-pressed="${saved.has(p.id)}" aria-label="${tr('收藏','Save')} ${esc(title(p))}">${I('saved')}</button>`}
 function card(p){
- const walk=p.w&&((page==='explore'&&f.mode==='walk')||p.w[1]<=p.t?.[1]);
- return `<article class="card"><button class="openCard" data-place="${p.id}"><span class="picture"><img src="img/${p.img}.webp" alt="" loading="lazy"><span class="badge">${I('pin')}${L(areas[p.a])}</span>${chatBadge(p.id)}</span><span class="copy"><span class="bar"><span class="name">${title(p)}</span><span class="price">${price(p)}</span></span><span class="sub">${alt(p)}</span>${hoursLine(p,browseDate())}<span class="metrics"><span>${I(walk?'walk':'bus')}${walk?tr('步行','Walk'):tr('公交','Bus')} ${mins(walk?p.w:p.t)}</span><span>${I('time')}${tr('停留','Visit')} ${mins(p.d)}</span><span class="end">${I('arrow')}</span></span></span></button>${heart(p)}</article>`
+ const [mode,range]=cardTime(p,page==='explore'&&f.mode==='walk');
+ return `<article class="card"><button class="openCard" data-place="${p.id}"><span class="picture"><img src="img/${p.img}.webp" alt="" loading="lazy"><span class="badge">${I('pin')}${L(areas[p.a])}</span>${chatBadge(p.id)}</span><span class="copy"><span class="bar"><span class="name">${title(p)}</span><span class="price">${price(p)}</span></span><span class="sub">${alt(p)}</span>${hoursLine(p,browseDate())}<span class="metrics"><span>${range?I(mode==='walking'?'walk':mode==='transit'?'bus':'pin')+L(routeLabels[mode])+' '+mins(range):tr('查路线','Check route')}</span><span>${I('time')}${tr('停留','Visit')} ${mins(p.d)}</span><span class="end">${I('arrow')}</span></span></span></button>${heart(p)}</article>`
 }
 const norm=s=>s.normalize('NFD').toLowerCase().replace(/[\u0300-\u036fʻ’']/g,'');
 function selected(){
  if(page==='saved')return [...saved].map(byId);
- const travel=p=>f.mode==='walk'?p.w:p.t;
- let list=places.filter(p=>(!chatOnly||isChat(p.id))&&(f.cat==='all'||p.c===f.cat)&&(!f.a||p.a===f.a)&&(!f.q||norm([p.z,p.n,p.zh,p.en,p.q,...areas[p.a],...cats[p.c]].join(' ')).includes(norm(f.q.trim())))&&(!f.weather||f.weather==='rain'&&p.r==='rain'||f.weather==='sun'&&p.r!=='rain'||f.weather==='mixed'&&p.r!=='sun')&&(!f.mode||p.w)&&(!f.time||travel(p)?.[1]<=+f.time)&&(!f.cost||p.p?.[1]<=+f.cost));
+ const durations=new Map(places.map(p=>[p.id,cardTime(p,f.mode==='walk')[1]]));
+ const travel=p=>durations.get(p.id);
+ let list=places.filter(p=>(!chatOnly||isChat(p.id))&&(f.cat==='all'||p.c===f.cat)&&(!f.a||p.a===f.a)&&(!f.q||norm([p.z,p.n,p.zh,p.en,p.q,...areas[p.a],...cats[p.c]].join(' ')).includes(norm(f.q.trim())))&&(!f.weather||f.weather==='rain'&&p.r==='rain'||f.weather==='sun'&&p.r!=='rain'||f.weather==='mixed'&&p.r!=='sun')&&(!f.mode||travel(p))&&(!f.time||travel(p)?.[1]<=+f.time)&&(!f.cost||p.p?.[1]<=+f.cost));
  const key=p=>(f.sort==='near'?travel(p):p.p)?.[1]??9999;
  if(f.sort)list.sort((a,b)=>key(a)-key(b));
  return list
@@ -113,10 +113,10 @@ function explore(){
  <div class="bar section"><h2>${tr('探索欧胡岛','Explore Oʻahu')}<span id="count"></span></h2><button class="text" data-filter>${I('sort')}${f.sort==='near'?tr('路程最短','Shortest trip'):f.sort==='cheap'?tr('价格最低','Lowest price'):tr('推荐顺序','Recommended')}</button></div>
  ${browseHours()}<div id="cards" class="cards"></div>${foot()}`
 }
-function foot(){return `<div class="small foot">${tr('路程从威基基中心估算。≈ 表示预估人均费用。菜品、活动和周边照片仅作参考。','Times estimated from central Waikīkī. ≈ marks estimated costs per person. Food, activity and area images are illustrative.')} <button class="text" data-credits>${tr('图片来源与许可','Photos & licenses')}</button></div>`}
+function foot(){return `<div class="small foot">${tr('路程按附近路网和白天班表估算，非实时。≈ 表示预估人均费用。菜品、活动和周边照片仅作参考。','Nearby road and daytime schedule estimates, not live traffic. ≈ marks estimated costs per person. Food, activity and area images are illustrative.')} <button class="text" data-credits>${tr('图片来源与许可','Photos & licenses')}</button>${routeSources()}</div>`}
 function filters(){
  const options=[['a','区域','Area',Object.entries(areas).map(([k,v])=>[k,...v])],['weather','天气偏好','Weather',[['sun','户外优先','Outdoors'],['mixed','有遮蔽','Sheltered'],['rain','雨天室内','Indoors']]],['mode','交通方式','Transport',[['walk','有步行估算','Walkable']]],['time','单程上限','Travel limit',[15,30,60,90].map(v=>[v,v+' 分钟',v+' min'])],['cost','人均上限','Max cost',[[0,'免费','Free'],...[25,50,100,160].map(v=>[v,money(v),money(v)])]],['sort','排序','Sort by',[['near','交通时间短','Travel time'],['cheap','价格低','Price']]]];
- modal(tr('筛选和排序','Filters & sorting'),`<form id="filters" class="fields">${options.map(([k,z,e,opts])=>`<label>${tr(z,e)}<select name="${k}">${[['',k==='sort'?'推荐顺序':'不限',k==='sort'?'Recommended':'Any'],...opts].map(([v,zh,eng])=>`<option value="${v}" ${f[k]===String(v)?'selected':''}>${tr(zh,eng)}</option>`).join('')}</select></label>`).join('')}<p class="small wide">${tr('按区间上限筛选。路程为威基基中心出发的估算，含步行或公交。','Uses the high end of each range. Times are walking or transit estimates from central Waikīkī.')}</p><button type="button" class="btn" data-reset>${tr('重置全部','Reset all')}</button><button class="btn primary">${tr('查看结果','Apply')}</button></form>`)
+ modal(tr('筛选和排序','Filters & sorting'),`<form id="filters" class="fields">${options.map(([k,z,e,opts])=>`<label>${tr(z,e)}<select name="${k}">${[['',k==='sort'?'推荐顺序':'不限',k==='sort'?'Recommended':'Any'],...opts].map(([v,zh,eng])=>`<option value="${v}" ${f[k]===String(v)?'selected':''}>${tr(zh,eng)}</option>`).join('')}</select></label>`).join('')}<p class="small wide">${tr('按卡片所示路程的上限筛选。优先步行、公交，无合适样本时显示打车估算。','Uses the upper estimate on each card. Walking and transit first, ride estimates when unavailable.')}</p><button type="button" class="btn" data-reset>${tr('重置全部','Reset all')}</button><button class="btn primary">${tr('查看结果','Apply')}</button></form>`)
 }
 function directions(p){
  return `<div class="bar"><button class="text" data-origin="${p.id||'airport'}">${I('pin')}<span class="originLong">${tr('起点 · ','From · ')}${esc(originName())}</span>${I('arrow')}</button></div><div class="way">${link(map(p,'walking'),I('walk')+tr('步行','Walk'),'btn tint')}${link(map(p,'transit'),I('bus')+tr('公交','Bus'),'btn primary')}${link(map(p,'driving'),'Uber '+I('arrow'),'btn tint').replace('href=',`data-ride="${p.id||'airport'}" href=`)}</div>`
@@ -124,15 +124,15 @@ function directions(p){
 const airport={q:'Daniel K. Inouye International Airport, Honolulu, HI'};
 function ride(k){
  const p=byId(k)||airport;
- modal('Uber',`<p>${tr('上车地点','Pickup')} · ${esc(originText||tr('当前位置','Current location'))}</p><p>${tr('目的地','Destination')} · ${esc(p.q)}</p><div class="stack">${link(map(p,'driving'),tr('先看行车路线和路况','View route and traffic')+I('out'))}<button class="btn" data-copy="${esc(p.q)}">${tr('复制目的地','Copy destination')}</button>${link('https://m.uber.com/ul/?'+new URLSearchParams({action:'setPickup',...(originText?{'pickup[formatted_address]':originText}:{pickup:'my_location'}),'dropoff[formatted_address]':p.q}),tr('打开 Uber 核价','Check fare in Uber')+I('out'),'btn primary')}</div><p class="small">${tr('请在 Uber 核对或手动填写上下车点和价格。此处不会叫车。','Confirm or enter both addresses and the price in Uber. This page does not book a ride.')}</p>`)
+ modal('Uber',`<p>${tr('上车地点','Pickup')} · ${esc(originName())}</p><p>${tr('目的地','Destination')} · ${esc(p.q)}</p><div class="stack">${link(map(p,'driving'),tr('先看行车路线和路况','View route and traffic')+I('out'))}<button class="btn" data-copy="${esc(p.q)}">${tr('复制目的地','Copy destination')}</button>${link('https://m.uber.com/ul/?'+new URLSearchParams({action:'setPickup',...(navigationStart()?{'pickup[formatted_address]':navigationStart()}:{pickup:'my_location'}),'dropoff[formatted_address]':p.q}),tr('打开 Uber 核价','Check fare in Uber')+I('out'),'btn primary')}</div><p class="small">${tr('请在 Uber 核对或手动填写上下车点和价格。此处不会叫车。','Confirm or enter both addresses and the price in Uber. This page does not book a ride.')}</p>`)
 }
 function details(p,date=browseDate()){
  const searchOnly=['skewer','bagel','whale'].includes(p.id);
  modal(title(p),`<div class="detail"><img class="cover" src="img/${p.img}.webp" alt=""><div class="bar"><div><b>${alt(p)}</b><div class="small">${L(areas[p.a])} · ${L(cats[p.c])} · ${L({sun:['晴天优先','Fair weather'],mixed:['视天气而定','Weather dependent'],rain:['雨天备选','Rainy day']}[p.r])}</div></div><button class="round ${saved.has(p.id)?'loved':''}" data-save="${p.id}" aria-label="${tr('收藏','Save')}" aria-pressed="${saved.has(p.id)}">${I('saved')}</button></div>
  <div class="split"><div class="metric"><small>${tr('人均参考','Per person')}</small><b class="price">${price(p)}</b></div><div class="metric"><small>${tr('建议停留','Visit time')}</small><b>${mins(p.d)}</b></div></div>
  ${hoursDetails(p,date)}<div class="planButtons">${chatBadge(p.id)}<button class="btn tint" data-addstop="${p.id}" data-arrivaldate="${esc(date)}">${I('plan')}${tr('加入计划','Add to plan')}</button></div>
- <p>${tr(p.zh,p.en)}</p><div class="small">${tr('威基基中心出发 · ','From central Waikīkī · ')}${p.w?tr('步行 ','Walk ')+mins(p.w):''}${p.t&&String(p.t)!==String(p.w)?(p.w?' · ':'')+tr('公交约 ','Bus ~')+mins(p.t):p.w?'':tr('按所选店铺查询','Check after choosing a venue')}</div>
- ${busHints[p.id]?link(visitorGuide,tr('公交参考 · ','Bus guide · ')+busHints[p.id]+I('out'),'text'):''}
+ <p>${tr(p.zh,p.en)}</p><div class="small" data-startinfo="${p.id}" data-date="${esc(date)}">${originTravel(p,date)}</div>
+ ${busHints[p.id]?link(visitorGuide,tr('威基基公交参考 · ','Waikīkī bus guide · ')+busHints[p.id]+I('out'),'text'):''}
  ${searchOnly?'':directions(p)}
  <div class="split">${link(map(p),tr('地图与人流','Map & crowds')+I('out'))}${p.url?link(p.url,tr('官网与详情','Visitor info')+I('out')):''}${p.book?link(p.book,tr('预约入口','Reservations')+I('out'),'btn wide primary'):''}</div>
  <p class="small">${tr('常规时段核对日期为 2026-12-11。节假日及临时调整以现场或官网为准。≈ 为预算估算，税费与小费另计。营业时间、价格和余位请出发前复核。地图仅部分地点显示热门时段。','Regular hours checked Dec 11, 2026. Holiday and temporary changes may apply. ≈ is an estimate before taxes and tips. Recheck hours, prices and availability. Popular times appear only for some places.')}</p>${credit(p.img)}</div>`)
@@ -140,7 +140,16 @@ function details(p,date=browseDate()){
 
 function originModal(back){
  const visitDate=$('#sheet [data-arrivaldate]')?.dataset.arrivaldate||'';
- modal(tr('导航起点','Route origin'),`<form id="originForm" data-visitdate="${esc(visitDate)}" data-back="${back}"><label class="field">${tr('住宿名称或街道地址','Hotel name or street address')}<input name="address" maxlength="230" autocomplete="off" value="${esc(originText)}" placeholder="${tr('留空使用当前位置','Blank for current location')}"></label><p class="small">${tr('仅保存在本机浏览器，分享收藏时不会附带。打开路线或叫车链接时，起点会发送给所选地图或叫车服务。','Saved only in this browser and excluded from shared lists. Opening directions or a ride link sends the origin to the selected service.')}</p><div class="split"><button type="button" class="btn" data-clear>${tr('用当前位置','Use current')}</button><button class="btn primary">${tr('保存起点','Save origin')}</button></div></form>`)
+ modal(tr('导航起点','Route origin'),`<form class="stack" id="originForm" data-visitdate="${esc(visitDate)}" data-back="${esc(back)}">
+ <div><button type="button" class="btn tint full" data-gps>${I('pin')}${follow?tr('停止定位，返回原起点','Stop GPS and restore start'):tr('跟随手机定位','Follow phone location')}</button>
+ <small id="gpsStatus">${esc(originStatus())}</small>
+ ${follow?`<button type="button" class="text" data-trygps>${tr('重新定位','Retry location')}</button>`:''}</div>
+ <label class="field">${tr('固定起点','Fixed start')}<input name="address" maxlength="230" autocomplete="off" value="${esc(originText)}" placeholder="${tr('门牌号和街道名，或纬度,经度','Street address or latitude,longitude')}"></label>
+ <small>${tr('估时支持岛内部分街道地址、地点库中的名称和坐标。仅输入店名可能只能用于地图导航。','Estimates support local street numbers, guide place names and coordinates. Other names may only work in Maps.')}</small>
+ <button class="btn primary">${tr('使用这个起点','Use this start')}</button>
+ ${defaultStart&&defaultStart!==originText?`<button type="button" class="text" data-restorestart>${tr('恢复邀请中的住宿起点','Restore invited stay')}</button>`:''}
+ ${originText?`<button type="button" class="text" data-clear>${tr('清除固定起点','Clear fixed start')}</button>`:''}
+ <small>${tr('定位仅在本页面打开并可见时使用，不保存或共享。固定地址保存在本机。打开外部导航或叫车时，该服务会使用设定地址或请求你的位置。','GPS runs while this page is visible and is never saved or shared. Fixed addresses stay on this device. Maps and ride services use the selected address or request your location when opened.')}</small></form>`)
 }
 const intro=(name,desc)=>`<div class="intro"><h1>${name}</h1><p>${desc}</p></div>`;
 function transportPage(){
@@ -206,7 +215,7 @@ document.addEventListener('submit',e=>{
  e.preventDefault();const form=e.target,values=Object.fromEntries(new FormData(form));
  if(form.id==='filters'){Object.assign(f,values);dialog.close();render()}
  if(form.id==='originForm'){
-  originText=values.address.trim();persist();
+  pauseWatch();follow=false;originText=values.address.trim();persist();
   const p=byId(form.dataset.back);
   if(p)details(p,form.dataset.visitdate||browseDate());else dialog.close();
   render();toast(temporary?tr('仅本次使用','Session only'):tr('导航起点已更新','Origin updated'))

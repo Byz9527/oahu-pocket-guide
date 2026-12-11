@@ -68,7 +68,7 @@ function dayCard(d){
  ${dayNote(d)?`<p class="dayNote">${esc(dayNote(d))}</p>`:''}
  ${d.stops.map(({place,time},idx)=>{
   const p=byId(place);if(!p)return '';
-  return `${idx?legLine(d,idx):''}<div class="stopRow"><button class="mini" data-place="${p.id}" data-visitdate="${esc(d.date)}"><img loading="lazy" src="img/${p.img}.webp" alt=""><span>${time?`<b class="stopTime">${esc(time)}</b> `:''}${esc(title(p))}<small>${isChat(place)?tr('群聊计划 · ','Group pick · '):''}${price(p)} · ${mins(p.d)}</small>${hoursLine(p,d.date,time)}</span></button><button class="round editStop" data-editstop="${place}" data-which="${esc(d.id)}" aria-label="${tr('修改','Edit')} ${esc(title(p))}">•••</button></div>`
+  return `${fromHere||!idx&&(follow||originText)?originLeg(d,p):idx?legLine(d,idx):''}<div class="stopRow"><button class="mini" data-place="${p.id}" data-visitdate="${esc(d.date)}"><img loading="lazy" src="img/${p.img}.webp" alt=""><span>${time?`<b class="stopTime">${esc(time)}</b> `:''}${esc(title(p))}<small>${isChat(place)?tr('群聊计划 · ','Group pick · '):''}${price(p)} · ${mins(p.d)}</small>${hoursLine(p,d.date,time)}</span></button><button class="round editStop" data-editstop="${place}" data-which="${esc(d.id)}" aria-label="${tr('修改','Edit')} ${esc(title(p))}">•••</button></div>`
  }).join('')}
  ${d.stops.length?`<button class="text compareDay" data-compare="${esc(d.id)}">${tr('比较任意两站','Compare any two stops')} ›</button>`:''}
  <button class="btn tint full" data-choosestop="${esc(d.id)}">＋ ${tr('添加地点','Add place')}</button></section>`
@@ -80,8 +80,9 @@ function planPage(){
  ${!doc?`<div class="panel empty">${tr('等待加载同行计划','Waiting for the group plan')}<p><button class="text" data-syncnow>${tr('重试','Retry')}</button></p></div>`:`
  <div class="bar section"><b>${days.length?esc(days[0].date.slice(0,4))+' · HST':tr('还没有安排','No dates yet')}</b><button class="pill primary" data-day="">＋ ${tr('添加日期','Add day')}</button></div>
  ${groupMode&&doc.picks.length?`<div class="panel picks"><div class="bar"><b>${tr('原群聊计划','Original group picks')}</b><button data-allpicks class="text">${tr('查看地点','See places')}</button></div><div class="row wrap">${doc.picks.map(byId).filter(Boolean).map(p=>`<button class="pill" data-place="${p.id}">${esc(title(p))}</button>`).join('')}</div></div>`:''}
+ ${days.some(d=>d.stops.length)?startSwitch():''}
  <div class="grid daysGrid">${days.map(dayCard).join('')}</div>
- ${days.some(d=>d.stops.length>1)?`<p class="small">${tr('公交为白天班表抽样，路程均为估算。点两站之间的时间可试算到达时间。','Travel estimates use daytime bus samples. Tap between stops to try a departure time.')}</p>${routeSources()}`:''}
+ ${days.some(d=>d.stops.length)?`<p class="small">${tr('公交为白天班表抽样，路程均为估算。点两站之间的时间可试算到达时间。','Travel estimates use daytime bus samples. Tap between stops to try a departure time.')}</p>${routeSources()}`:''}
  ${!days.length?`<div class="panel empty">${I('plan')}<h3>${tr('从想去的地方开始','Start with a place')}</h3><p class="small">${tr('在地点详情里点「加入计划」，也可以先在这里添加日期。','Choose “Add to plan” on any place or add a day above.')}</p><button class="text" data-page="explore">${tr('浏览地点','Explore')}</button></div>`:''}`}
  </div>${!hasGroup()?`<div class="notice foot">${tr('收到同行邀请？请用私人链接或二维码在此浏览器打开。','Invited to a group? Open its private link or QR code in this browser.')}</div>`:''}`
 }

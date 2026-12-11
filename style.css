@@ -68,3 +68,16 @@ dialog{padding:0;border:0;background:white;color:var(--ink);border-radius:23px;w
 .kayakLinks{display:grid;justify-items:start}
 .kayakLinks a.text{font-size:14px;white-space:normal}
 @media(max-width:365px){.legFields{grid-template-columns:minmax(0,1fr)}}
+
+.locationInfo{display:flex;gap:8px;align-items:center;justify-content:space-between;padding:2px 6px 0}
+.locationInfo button{flex:none;min-height:40px;padding-inline:6px}
+.locationInfo small{font-size:13px}
+.startSwitch{margin-top:14px}
+.startHelp,#gpsStatus{display:block;margin:6px 2px 14px}
+#gpsStatus{margin-bottom:0}
+.startLeg{background:#eef4fa}
+.startLeg .legTop{color:#235a80}
+.startLeg .legTimes:empty{display:none}
+[data-startinfo]{padding:10px 12px;background:#eef6f3;border-radius:12px}
+[data-startinfo] small{display:block}
+#legCheck [data-now]{justify-self:start;min-height:36px}
