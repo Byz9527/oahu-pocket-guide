@@ -22,7 +22,6 @@ const icons={
  pin:'M20 10c0 6-8 12-8 12S4 16 4 10a8 8 0 0 1 16 0M15 10a3 3 0 1 1-6 0 3 3 0 1 1 6 0',
  globe:'M22 12a10 10 0 1 1-20 0 10 10 0 1 1 20 0M2 12h20M12 2c-6 5-6 15 0 20 6-5 6-15 0-20',
  explore:'M22 12a10 10 0 1 1-20 0 10 10 0 1 1 20 0M16.5 7.5l-3 6-6 3 3-6z',
- plan:'M4 5h16v16H4zM8 3v4M16 3v4M4 10h16M8 14h2M14 14h2M8 17h2',
  saved:'M20.4 5.6a5.5 5.5 0 0 0-7.8 0l-.6.6-.6-.6a5.5 5.5 0 0 0-7.8 7.8L12 21l8.4-7.6a5.5 5.5 0 0 0 0-7.8Z',
  live:'M7 18a5 5 0 1 1 1-10 6 6 0 0 1 11 3 3.6 3.6 0 1 1 0 7zM5 4l-1-1M10 4V2M2 7h1',
  more:'M4 4h6v6H4zM14 4h6v6h-6zM4 14h6v6H4zM14 14h6v6h-6z',
@@ -47,7 +46,7 @@ const I=k=>`<svg viewBox="0 0 24 24" aria-hidden="true"><path d="${icons[k]}"/><
 const link=(url,label,cls='btn')=>`<a class="${cls}" href="${esc(url)}" target="_blank" rel="noopener noreferrer">${label}</a>`;
 const cats={all:['全部','All'],beach:['海滩公园','Beaches'],food:['美食','Food'],hike:['徒步','Hikes'],water:['水上','Ocean'],activity:['体验','Tours'],culture:['文化室内','Culture'],shop:['购物','Shops'],event:['活动','Events']};
 const areas={near:['威基基','Waikīkī'],city:['檀香山','Honolulu'],east:['东岸及东北','East coast'],kailua:['凯卢阿','Kailua'],far:['珍珠港','Pearl Harbor']};
-const pages={explore:['探索','Explore'],plan:['行程','Plan'],saved:['收藏','Saved'],live:['天气','Weather'],more:['工具','Tools']};
+const pages={explore:['探索','Explore'],bus:['出行','Transit'],saved:['收藏','Saved'],live:['天气','Weather'],more:['工具','Tools']};
 let page='explore',zone=0,toastTimer,installPrompt;
 const defaults={cat:'all',q:'',a:'',weather:'',mode:'',time:'',cost:'',sort:''};
 let f={...defaults};
@@ -74,7 +73,7 @@ function header(){
  $('header').innerHTML=`<div class="row"><button class="brand" data-page="explore">${I('logo')}Oʻahu</button><span class="clock">${timeHST()} HST</span></div><div class="row"><button class="round ${originText?'on':''}" data-origin aria-label="${tr('导航起点','Route origin')}">${I('pin')}</button><button class="pill" data-lang>${I('globe')}${tr('EN','中文')}</button></div>`
 }
 function render(){
- header();nav();main.innerHTML=({explore,plan,saved:savedPage,live:weatherPage,more:toolsPage})[page]();
+ header();nav();main.innerHTML=({explore,bus:transportPage,saved:savedPage,live:weatherPage,more:toolsPage})[page]();
  if(page==='explore'||page==='saved')drawCards();
  if(page==='more')drawBudget();
  paintLive();
@@ -136,16 +135,16 @@ function originModal(back){
  modal(tr('导航起点','Route origin'),`<form id="originForm" data-back="${back}"><label class="field">${tr('住宿名称或街道地址','Hotel name or street address')}<input name="address" maxlength="230" autocomplete="off" value="${esc(originText)}" placeholder="${tr('留空使用当前位置','Blank for current location')}"></label><p class="small">${tr('仅保存在本机浏览器，分享收藏时不会附带。打开路线或叫车链接时，起点会发送给所选地图或叫车服务。','Saved only in this browser and excluded from shared lists. Opening directions or a ride link sends the origin to the selected service.')}</p><div class="split"><button type="button" class="btn" data-clear>${tr('用当前位置','Use current')}</button><button class="btn primary">${tr('保存起点','Save origin')}</button></div></form>`)
 }
 const intro=(name,desc)=>`<div class="intro"><h1>${name}</h1><p>${desc}</p></div>`;
-function mini(id){const p=byId(id);return `<button class="mini" data-place="${id}"><img src="img/${p.img}.webp" alt="" loading="lazy"><span>${title(p)}<small>${price(p)} · ${mins(p.d)}</small></span>${I('arrow')}</button>`}
-function plan(){
- const days=[
- ['初到威基基','Ease into Waikīkī','入住后就近吃饭、散步。如果恰逢周六，可查傍晚的免费表演。','Stay close for dinner and a stroll. Check the free early evening show on Saturdays.',['waikiki','udon','hula']],
- ['古兰尼牧场与斗笠岛','Kualoa & Mokoliʻi','先确认牧场返程接送能否配合划船。没有可靠返程、向导或风浪不合适，就只去牧场。','Check the return shuttle before adding kayaking. Skip it without a guide, a confirmed ride back or good conditions.',['utv','kayak']],
- ['凯卢阿与拉尼凯','Kailua & Lanikai','先查步道状态。山路湿滑就直接去海滩。浮潜先问救生员，儿童活动需监护人同意。恐龙湾周一、二关闭。','Check trail notices. Skip slippery trails. Ask lifeguards before snorkeling and get guardian consent for children. Hanauma Bay closes Mon–Tue.',['pillbox','lanikai','kailua','snorkel']],
- ['山顶、博物馆与灯展','Summit, museum & lights','晴天预约钻石头山，雨天选毕夏普博物馆。傍晚看市政厅节日灯展，注意末班车。','Reserve Diamond Head in fair weather or visit Bishop Museum in rain. Check the last bus after the seasonal lights.',['diamond','bishop','lights']],
- ['轻松逛街与返程','Shopping & departure','先安排退房和寄存行李。大件行李先核对公交规定，为前往机场留足时间。','Arrange checkout and bag storage. Check bus luggage rules and allow plenty of time for the airport.',['royal','ala']]
- ];
- return intro(tr('五天行程','Five-day plan'),tr('按天气和预约灵活取舍。点地点查看出行方式。','Mix and match around weather and reservations. Tap a stop for directions.'))+`<div class="grid">${days.map(([z,e,zh,eng,ids],i)=>`<section class="panel"><div class="num">DAY 0${i+1}</div><h2>${tr(z,e)}</h2><p>${tr(zh,eng)}</p>${ids.map(mini).join('')}</section>`).join('')}<section class="panel"><h2>${tr('机场路线','Airport directions')}</h2><p>Daniel K. Inouye International Airport · HNL</p><p>${tr('威基基可查 W 线，出发前核对当天班次和行李规定。','Check route W from Waikīkī. Verify departures and bag rules before leaving.')}</p><div class="bar">${link(visitorGuide,tr('公交指南','Bus guide')+I('out'),'text')}${link('https://www.thebus.org/howtoride/TemporaryBaggageRules.htm',tr('行李规定','Bag rules')+I('out'),'text')}</div>${directions(airport)}<hr><h3>${tr('出发前确认','Before leaving')}</h3><p>${tr('牧场场次与接送、皮划艇向导和返程、登山预约、天气及海滩警示。','Ranch transfers, kayak guide and return, hiking reservations, weather and beach warnings.')}</p><button class="btn tint" data-page="live">${I('live')}${tr('查看天气海况','Conditions')}</button></section></div>`
+function transportPage(){
+ return intro(tr('出行','Getting around'),tr('查公交到站和路况，或从地点详情打开步行、公交和 Uber 路线。','Check arrivals and traffic here. Open a place for walking, bus and Uber directions.'))+`
+ <div class="grid">
+  <section class="panel"><h2>${tr('公交与交通卡','Bus & fares')}</h2>${links([transit[1],transit[0],transit[2],transit[6],transit[7]])}
+   ${link(busUrl,tr('官方票价','Official fares')+I('out'),'text')}</section>
+  <div class="stack">
+   <section class="panel"><h2>${tr('路况、人流与叫车','Traffic, crowds & rides')}</h2>${links(transit.slice(3,6))}</section>
+   <section class="panel"><h2>${tr('机场路线','Airport directions')}</h2><p>Daniel K. Inouye International Airport · HNL</p><p>${tr('威基基可查 W 线，出发前核对当天班次和行李规定。','Check route W from Waikīkī. Verify departures and bag rules before leaving.')}</p><div class="bar">${link(visitorGuide,tr('公交指南','Bus guide')+I('out'),'text')}${link('https://www.thebus.org/howtoride/TemporaryBaggageRules.htm',tr('行李规定','Bag rules')+I('out'),'text')}</div>${directions(airport)}</section>
+  </div>
+ </div>`
 }
 function savedPage(){
  return intro(tr('我的收藏','Saved places'),tr('保存在当前浏览器。分享只包含地点名称和地图链接。','Saved in this browser. Only names and map links are shared.'))+`<div class="split"><button class="btn primary" data-share>${tr('分享清单','Share list')}</button><button class="btn" data-list>${tr('复制清单','Copy list')}</button></div><div class="bar section"><h2>${tr('想去的地方','Shortlist')}<span id="count"></span></h2><button class="text" data-page="more">${tr('查看预算','See budget')}${I('arrow')}</button></div><div class="cards" id="cards"></div>${foot()}`
@@ -171,8 +170,8 @@ const transit=[
 ];
 const links=items=>`<div class="tools">${items.map(([u,z,e,zh,eng])=>link(u,`<span>${tr(z,e)}<small>${tr(zh,eng)}</small></span>${I('out')}`,'')).join('')}</div>`;
 function toolsPage(){
- return intro(tr('旅行工具','Travel tools'),tr('导航起点、交通查询和预算都在这里。','Set your origin, check transport and plan costs.'))+`<div class="grid"><div class="stack"><section class="panel"><h2>${tr('从哪里出发？','Starting point')}</h2><button class="btn tint" data-origin>${I('pin')}${originText?tr('修改私人起点','Edit saved origin'):tr('设置住宿起点','Set your stay')}</button><p class="small">${tr('未设置时，地图使用当前位置。更改起点不会重算卡片上的预估时间。','Maps defaults to your location. Changing this does not change card estimates.')}</p>${temporary?tr('浏览器存储受限，关闭页面后设置可能丢失。','Storage unavailable. Settings may be lost.'):''}</section>
- <section class="panel"><h2>${tr('出行与人流','Getting around')}</h2>${links(transit)}</section></div>
+ return intro(tr('旅行工具','Travel tools'),tr('设置起点、估算花费和检查离线状态。','Set your origin, estimate costs and check offline access.'))+`<div class="grid"><div class="stack"><section class="panel"><h2>${tr('从哪里出发？','Starting point')}</h2><button class="btn tint" data-origin>${I('pin')}${originText?tr('修改私人起点','Edit saved origin'):tr('设置住宿起点','Set your stay')}</button><p class="small">${tr('未设置时，地图使用当前位置。更改起点不会重算卡片上的预估时间。','Maps defaults to your location. Changing this does not change card estimates.')}</p>${temporary?tr('浏览器存储受限，关闭页面后设置可能丢失。','Storage unavailable. Settings may be lost.'):''}</section>
+ <button class="btn tint" data-page="bus">${I('bus')}${tr('公交、路况与机场路线','Transit, traffic & airport')}${I('arrow')}</button></div>
  <div class="stack"><section class="panel"><h2>${tr('旅行预算','Trip budget')}</h2><div class="fields">${[['people','人数','People',1,20],['days','用餐天数','Food days',0,30],['food','每人每日餐费 $','Food / day each $',0,1000],['bus','每人公交天数','Bus days each',0,30],['uber','全组 Uber $','Group Uber $',0,10000],['other','全组其他开销 $','Group extras $',0,10000]].map(([k,z,e,min,max])=>`<label>${tr(z,e)}<input type="number" min="${min}" max="${max}" step="${max<=30?1:0.01}" inputmode="${max<=30?'numeric':'decimal'}" data-budget="${k}" value="${+budget[k]}"></label>`).join('')}</div><div id="totals"></div>
  <p class="small">${tr('成人 HOLO 两小时 $3，日封顶 $7.50，新卡 $2。现金每次上车 $3.25，无免费换乘。按日封顶加新卡估算。','Adult HOLO $3 for two hours, $7.50 daily cap, $2 new card. Cash $3.25 per boarding without transfers. Estimate uses the cap plus a new card.')}</p>${link(busUrl,tr('核对公交票价','Official fares')+I('out'),'text')}</section>
  <section class="panel"><h2>${tr('主屏幕与离线','Install & offline')}</h2><p>${tr('iPhone 用 Safari 的分享菜单，选择「添加到主屏幕」。Android 用 Chrome 菜单中的「安装应用」或「添加到主屏幕」。','On iPhone use Safari → Share → Add to Home Screen. On Android open the Chrome menu → Install app or Add to Home screen.')}</p>${installPrompt?`<button class="btn tint" data-install>${tr('安装','Install')}</button>`:''}<p class="notice" id="cacheStatus"></p><p class="small">${tr('路线、天气、预订和外部查询需要联网。主屏幕应用与浏览器的本机数据可能分开保存。','Routes, weather, bookings and external links need internet. Installed apps may have separate local storage.')}</p><button class="text" data-credits>${tr('查看全部图片授权','Photo credits & licenses')}${I('arrow')}</button></section></div></div>`

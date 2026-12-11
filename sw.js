@@ -1,5 +1,5 @@
 importScripts('./credits.js');
-const prefix='oahu-pocket-', version=prefix+'20261211-1';
+const prefix='oahu-pocket-', version=prefix+'20261211-2';
 const files=['./','./index.html','./style.css','./app.js','./live.js','./places.js','./credits.js','./app.webmanifest','./icon-180.png','./icon-192.png','./icon-512.png',...credits.map(([id])=>'./img/'+id+'.webp')];
 self.addEventListener('install',event=>event.waitUntil((async()=>{
  const cache=await caches.open(version);
