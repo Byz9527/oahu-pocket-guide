@@ -88,7 +88,7 @@ function go(k){dialog.close();page=k;render();window.scrollTo(0,0);if(k==='live'
 function heart(p){return `<button class="fav round" data-save="${p.id}" aria-pressed="${saved.has(p.id)}" aria-label="${tr('收藏','Save')} ${esc(title(p))}">${I('saved')}</button>`}
 function card(p){
  const walk=p.w&&((page==='explore'&&f.mode==='walk')||p.w[1]<=p.t?.[1]);
- return `<article class="card"><button class="openCard" data-place="${p.id}"><span class="picture"><img src="img/${p.img}.webp" alt="" loading="lazy"><span class="badge">${I('pin')}${L(areas[p.a])}</span>${chatBadge(p.id)}</span><span class="copy"><span class="bar"><span class="name">${title(p)}</span><span class="price">${price(p)}</span></span><span class="sub">${alt(p)}</span><span class="metrics"><span>${I(walk?'walk':'bus')}${walk?tr('步行','Walk'):tr('公交','Bus')} ${mins(walk?p.w:p.t)}</span><span>${I('time')}${tr('停留','Visit')} ${mins(p.d)}</span><span class="end">${I('arrow')}</span></span></span></button>${heart(p)}</article>`
+ return `<article class="card"><button class="openCard" data-place="${p.id}"><span class="picture"><img src="img/${p.img}.webp" alt="" loading="lazy"><span class="badge">${I('pin')}${L(areas[p.a])}</span>${chatBadge(p.id)}</span><span class="copy"><span class="bar"><span class="name">${title(p)}</span><span class="price">${price(p)}</span></span><span class="sub">${alt(p)}</span>${hoursLine(p,browseDate())}<span class="metrics"><span>${I(walk?'walk':'bus')}${walk?tr('步行','Walk'):tr('公交','Bus')} ${mins(walk?p.w:p.t)}</span><span>${I('time')}${tr('停留','Visit')} ${mins(p.d)}</span><span class="end">${I('arrow')}</span></span></span></button>${heart(p)}</article>`
 }
 const norm=s=>s.normalize('NFD').toLowerCase().replace(/[\u0300-\u036fʻ’']/g,'');
 function selected(){
@@ -111,7 +111,7 @@ function explore(){
  ${groupMode?`<div class="groupStrip"><button data-page="plan">${I('plan')} ${tr('同行计划','Group plan')} · <span data-sync></span></button><button class="text" data-chatonly>${chatOnly?tr('全部地点','All places'):tr('只看群聊','Group picks')}</button></div>`:''}
  <div class="chips">${Object.entries(cats).map(([k,v])=>`<button data-cat="${k}" aria-pressed="${f.cat===k}" class="${f.cat===k?'active':''}">${I(k)}${L(v)}</button>`).join('')}</div>
  <div class="bar section"><h2>${tr('探索欧胡岛','Explore Oʻahu')}<span id="count"></span></h2><button class="text" data-filter>${I('sort')}${f.sort==='near'?tr('路程最短','Shortest trip'):f.sort==='cheap'?tr('价格最低','Lowest price'):tr('推荐顺序','Recommended')}</button></div>
- <div id="cards" class="cards"></div>${foot()}`
+ ${browseHours()}<div id="cards" class="cards"></div>${foot()}`
 }
 function foot(){return `<div class="small foot">${tr('路程从威基基中心估算。≈ 表示预估人均费用。菜品、活动和周边照片仅作参考。','Times estimated from central Waikīkī. ≈ marks estimated costs per person. Food, activity and area images are illustrative.')} <button class="text" data-credits>${tr('图片来源与许可','Photos & licenses')}</button></div>`}
 function filters(){
@@ -126,20 +126,21 @@ function ride(k){
  const p=byId(k)||airport;
  modal('Uber',`<p>${tr('上车地点','Pickup')} · ${esc(originText||tr('当前位置','Current location'))}</p><p>${tr('目的地','Destination')} · ${esc(p.q)}</p><div class="stack">${link(map(p,'driving'),tr('先看行车路线和路况','View route and traffic')+I('out'))}<button class="btn" data-copy="${esc(p.q)}">${tr('复制目的地','Copy destination')}</button>${link('https://m.uber.com/ul/?'+new URLSearchParams({action:'setPickup',...(originText?{'pickup[formatted_address]':originText}:{pickup:'my_location'}),'dropoff[formatted_address]':p.q}),tr('打开 Uber 核价','Check fare in Uber')+I('out'),'btn primary')}</div><p class="small">${tr('请在 Uber 核对或手动填写上下车点和价格。此处不会叫车。','Confirm or enter both addresses and the price in Uber. This page does not book a ride.')}</p>`)
 }
-function details(p){
+function details(p,date=browseDate()){
  const searchOnly=['skewer','bagel','whale'].includes(p.id);
  modal(title(p),`<div class="detail"><img class="cover" src="img/${p.img}.webp" alt=""><div class="bar"><div><b>${alt(p)}</b><div class="small">${L(areas[p.a])} · ${L(cats[p.c])} · ${L({sun:['晴天优先','Fair weather'],mixed:['视天气而定','Weather dependent'],rain:['雨天备选','Rainy day']}[p.r])}</div></div><button class="round ${saved.has(p.id)?'loved':''}" data-save="${p.id}" aria-label="${tr('收藏','Save')}" aria-pressed="${saved.has(p.id)}">${I('saved')}</button></div>
  <div class="split"><div class="metric"><small>${tr('人均参考','Per person')}</small><b class="price">${price(p)}</b></div><div class="metric"><small>${tr('建议停留','Visit time')}</small><b>${mins(p.d)}</b></div></div>
- <div class="planButtons">${chatBadge(p.id)}<button class="btn tint" data-addstop="${p.id}">${I('plan')}${tr('加入计划','Add to plan')}</button></div>
+ ${hoursDetails(p,date)}<div class="planButtons">${chatBadge(p.id)}<button class="btn tint" data-addstop="${p.id}" data-arrivaldate="${esc(date)}">${I('plan')}${tr('加入计划','Add to plan')}</button></div>
  <p>${tr(p.zh,p.en)}</p><div class="small">${tr('威基基中心出发 · ','From central Waikīkī · ')}${p.w?tr('步行 ','Walk ')+mins(p.w):''}${p.t&&String(p.t)!==String(p.w)?(p.w?' · ':'')+tr('公交约 ','Bus ~')+mins(p.t):p.w?'':tr('按所选店铺查询','Check after choosing a venue')}</div>
  ${busHints[p.id]?link(visitorGuide,tr('公交参考 · ','Bus guide · ')+busHints[p.id]+I('out'),'text'):''}
  ${searchOnly?'':directions(p)}
  <div class="split">${link(map(p),tr('地图与人流','Map & crowds')+I('out'))}${p.url?link(p.url,tr('官网与详情','Visitor info')+I('out')):''}${p.book?link(p.book,tr('预约入口','Reservations')+I('out'),'btn wide primary'):''}</div>
- <p class="small">${tr('资料核对于 2026-12-11。≈ 为预算估算，税费与小费另计。营业时间、价格和余位请出发前复核。地图仅部分地点显示热门时段。','Reviewed Dec 11, 2026. ≈ is an estimate before taxes and tips. Recheck hours, prices and availability. Popular times appear only for some places.')}</p>${credit(p.img)}</div>`)
+ <p class="small">${tr('常规时段核对日期为 2026-12-11。节假日及临时调整以现场或官网为准。≈ 为预算估算，税费与小费另计。营业时间、价格和余位请出发前复核。地图仅部分地点显示热门时段。','Regular hours checked Dec 11, 2026. Holiday and temporary changes may apply. ≈ is an estimate before taxes and tips. Recheck hours, prices and availability. Popular times appear only for some places.')}</p>${credit(p.img)}</div>`)
 }
 
 function originModal(back){
- modal(tr('导航起点','Route origin'),`<form id="originForm" data-back="${back}"><label class="field">${tr('住宿名称或街道地址','Hotel name or street address')}<input name="address" maxlength="230" autocomplete="off" value="${esc(originText)}" placeholder="${tr('留空使用当前位置','Blank for current location')}"></label><p class="small">${tr('仅保存在本机浏览器，分享收藏时不会附带。打开路线或叫车链接时，起点会发送给所选地图或叫车服务。','Saved only in this browser and excluded from shared lists. Opening directions or a ride link sends the origin to the selected service.')}</p><div class="split"><button type="button" class="btn" data-clear>${tr('用当前位置','Use current')}</button><button class="btn primary">${tr('保存起点','Save origin')}</button></div></form>`)
+ const visitDate=$('#sheet [data-arrivaldate]')?.dataset.arrivaldate||'';
+ modal(tr('导航起点','Route origin'),`<form id="originForm" data-visitdate="${esc(visitDate)}" data-back="${back}"><label class="field">${tr('住宿名称或街道地址','Hotel name or street address')}<input name="address" maxlength="230" autocomplete="off" value="${esc(originText)}" placeholder="${tr('留空使用当前位置','Blank for current location')}"></label><p class="small">${tr('仅保存在本机浏览器，分享收藏时不会附带。打开路线或叫车链接时，起点会发送给所选地图或叫车服务。','Saved only in this browser and excluded from shared lists. Opening directions or a ride link sends the origin to the selected service.')}</p><div class="split"><button type="button" class="btn" data-clear>${tr('用当前位置','Use current')}</button><button class="btn primary">${tr('保存起点','Save origin')}</button></div></form>`)
 }
 const intro=(name,desc)=>`<div class="intro"><h1>${name}</h1><p>${desc}</p></div>`;
 function transportPage(){
@@ -154,7 +155,7 @@ function transportPage(){
  </div>`
 }
 function savedPage(){
- return intro(groupMode?tr('同行收藏','Group favorites'):tr('我的收藏','Saved places'),groupMode?tr('这里的爱心和同行者同步。分享清单只含地点和地图。','Hearts sync with your group. Shared lists include only places and maps.'):tr('仅保存在当前浏览器。分享只包含地点名称和地图链接。','Saved in this browser. Only names and map links are shared.'))+teamBar()+`<div class="split"><button class="btn primary" data-share>${tr('分享清单','Share list')}</button><button class="btn" data-list>${tr('复制清单','Copy list')}</button></div><div class="bar section"><h2>${tr('想去的地方','Shortlist')}<span id="count"></span></h2><button class="text" data-page="more">${tr('查看预算','See budget')}${I('arrow')}</button></div><div class="cards" id="cards"></div>${foot()}`
+ return intro(groupMode?tr('同行收藏','Group favorites'):tr('我的收藏','Saved places'),groupMode?tr('这里的爱心和同行者同步。分享清单只含地点和地图。','Hearts sync with your group. Shared lists include only places and maps.'):tr('仅保存在当前浏览器。分享只包含地点名称和地图链接。','Saved in this browser. Only names and map links are shared.'))+teamBar()+`<div class="split"><button class="btn primary" data-share>${tr('分享清单','Share list')}</button><button class="btn" data-list>${tr('复制清单','Copy list')}</button></div><div class="bar section"><h2>${tr('想去的地方','Shortlist')}<span id="count"></span></h2><button class="text" data-page="more">${tr('查看预算','See budget')}${I('arrow')}</button></div>${browseHours()}<div class="cards" id="cards"></div>${foot()}`
 }
 async function copy(s){
  try{await navigator.clipboard.writeText(s);toast(tr('已复制','Copied'))}
@@ -207,7 +208,7 @@ document.addEventListener('submit',e=>{
  if(form.id==='originForm'){
   originText=values.address.trim();persist();
   const p=byId(form.dataset.back);
-  if(p)details(p);else dialog.close();
+  if(p)details(p,form.dataset.visitdate||browseDate());else dialog.close();
   render();toast(temporary?tr('仅本次使用','Session only'):tr('导航起点已更新','Origin updated'))
  }
 });
@@ -230,7 +231,7 @@ document.addEventListener('click',async e=>{
  else if('reset'in d){f={...defaults};chatOnly=false;go('explore')}
  else if('filter'in d)filters();
  else if(d.cat){f.cat=d.cat;document.querySelectorAll('[data-cat]').forEach(el=>{el.classList.toggle('active',el===b);el.setAttribute('aria-pressed',String(el===b))});drawCards()}
- else if(d.place)details(byId(d.place));
+ else if(d.place)details(byId(d.place),d.visitdate);
  else if(d.save){
   const k=d.save;
   if(groupMode){if(!canEdit())return;updateTrip({type:'heart',place:k,value:!saved.has(k)})}

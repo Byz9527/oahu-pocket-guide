@@ -36,6 +36,11 @@ function doChange(doc,op){
  }else if(op.type==='deleteDay')doc.days=doc.days.filter(x=>x.id!==op.day);
  else if(!d)return false;
  else if(op.type==='stop'){
+  if(op.original&&op.original!==op.day){
+   const source=doc.days.find(day=>day.id===op.original);
+   if(!source?.stops.some(s=>s.place===op.place)||d.stops.some(s=>s.place===op.place))return false;
+   source.stops=source.stops.filter(s=>s.place!==op.place)
+  }
   const stop=d.stops.find(x=>x.place===op.place);
   if(stop)stop.time=op.time;else d.stops.push({place:op.place,time:op.time});
   if(op.time)d.stops.sort((a,b)=>(a.time||'99').localeCompare(b.time||'99'))
@@ -48,7 +53,7 @@ function doChange(doc,op){
 }
 function updateTrip(op){
  if(!canEdit())return false;
- if(!doChange(currentTrip(),op)){toast(tr('日期已移除，请重新选择','Day removed. Choose another day.'));return false}
+ if(!doChange(currentTrip(),op)){toast(tr('计划有更新，请重新选择日期','Plan changed. Choose a day again.'));return false}
  if(groupMode){saved=new Set(groupTrip.hearts.filter(byId));queueChange(op)}
  else if(!storage.write('personal',localTrip))toast(tr('本机存储不可用，仅本次有效','Storage unavailable. Session only.'));
  return true
@@ -63,7 +68,7 @@ function dayCard(d){
  ${dayNote(d)?`<p class="dayNote">${esc(dayNote(d))}</p>`:''}
  ${d.stops.map(({place,time})=>{
   const p=byId(place);if(!p)return '';
-  return `<div class="stopRow"><button class="mini" data-place="${p.id}"><img loading="lazy" src="img/${p.img}.webp" alt=""><span>${time?`<b class="stopTime">${esc(time)}</b> `:''}${esc(title(p))}<small>${isChat(place)?tr('群聊计划 · ','Group pick · '):''}${price(p)} · ${mins(p.d)}</small></span></button><button class="round editStop" data-editstop="${place}" data-which="${esc(d.id)}" aria-label="${tr('修改','Edit')} ${esc(title(p))}">•••</button></div>`
+  return `<div class="stopRow"><button class="mini" data-place="${p.id}" data-visitdate="${esc(d.date)}"><img loading="lazy" src="img/${p.img}.webp" alt=""><span>${time?`<b class="stopTime">${esc(time)}</b> `:''}${esc(title(p))}<small>${isChat(place)?tr('群聊计划 · ','Group pick · '):''}${price(p)} · ${mins(p.d)}</small>${hoursLine(p,d.date,time)}</span></button><button class="round editStop" data-editstop="${place}" data-which="${esc(d.id)}" aria-label="${tr('修改','Edit')} ${esc(title(p))}">•••</button></div>`
  }).join('')}
  <button class="btn tint full" data-choosestop="${esc(d.id)}">＋ ${tr('添加地点','Add place')}</button></section>`
 }
@@ -88,7 +93,7 @@ function dayForm(id,next=''){
  if(!canEdit())return;
  const d=dayById(id);
  modal(d?tr('编辑日期','Edit day'):tr('添加日期','Add day'),`<form id="dayForm" class="stack" data-id="${esc(id)}" data-next="${esc(next)}">
- <label class="field">${tr('日期 · 夏威夷时间','Date · Hawaiʻi')}<input required type="date" min="2000-01-01" max="2100-12-31" name="date" value="${esc(d?.date||newDayDate())}"></label>
+ <label class="field">${tr('日期 · 夏威夷时间','Date · Hawaiʻi')}<input required type="date" min="2000-01-01" max="2100-12-31" name="date" value="${esc(d?.date||(next&&chosenHoursDay&&!currentTrip().days.some(day=>day.date===chosenHoursDay)?chosenHoursDay:newDayDate()))}"></label>
  <label class="field">${tr('标题','Title')}<input type="text" maxlength="60" name="title" value="${esc(d?dayTitle(d):'')}" placeholder="${tr('可选','Optional')}"></label>
  <label class="field">${tr('备注','Notes')}<textarea rows="4" maxlength="600" name="note" placeholder="${tr('不要填写证件或预订号码','Leave out private booking details')}">${esc(d?dayNote(d):'')}</textarea></label>
  <button class="btn primary">${tr('保存','Save')}</button>${d?`<button class="btn danger" type="button" data-deleteday="${esc(id)}">${tr('移除这一天','Remove this day')}</button>`:''}</form>`)
@@ -98,14 +103,16 @@ function stopForm(place,day,edit=false){
  const days=currentTrip().days;
  if(!days.length){dayForm('',place);return}
  const d=dayById(day)||days[0],idx=d.stops.findIndex(x=>x.place===place),item=d.stops[idx];
- modal(edit?tr('修改地点安排','Edit visit'):tr('加入计划','Add to plan'),`<form class="stack" id="stopForm" data-edit="${edit}">
+ modal(edit?tr('修改地点安排','Edit visit'):tr('加入计划','Add to plan'),`<form class="stack" id="stopForm" data-edit="${edit}" data-original="${esc(d.id)}">
  <b>${groupMode?tr('同行共享','Group'):tr('仅自己','Personal')}</b>
- <label class="field">${tr('日期','Day')}<select name="day" ${edit?'disabled':''}>${days.map(v=>`<option value="${esc(v.id)}" ${d.id===v.id?'selected':''}>${esc(fmtDay(v)+' '+dayTitle(v))}</option>`).join('')}</select></label>
+ <label class="field">${tr('日期','Day')}<select name="day">${days.map(v=>`<option value="${esc(v.id)}" ${d.id===v.id?'selected':''}>${esc(fmtDay(v)+' '+dayTitle(v))}</option>`).join('')}</select></label>
  <label class="field">${tr('地点','Place')}<select name="place" ${place?'disabled':''}>${places.map(p=>`<option value="${p.id}" ${p.id===place?'selected':''}>${esc(title(p))}${saved.has(p.id)?' ♥':''}</option>`).join('')}</select></label>
  <label class="field">${tr('时间 · 可留空','Time · optional')}<input type="time" name="time" value="${esc(item?.time||'')}"></label>
+ <div id="hoursPreview" aria-live="polite"></div>
  <button class="btn primary">${tr('保存到计划','Save to plan')}</button>
  ${edit?`<div class="split"><button type="button" class="btn" data-move="-1" ${idx<1?'disabled':''}>${tr('上移','Move up')}</button><button type="button" class="btn" data-move="1" ${idx>=d.stops.length-1?'disabled':''}>${tr('下移','Move down')}</button></div><button class="btn danger" type="button" data-removestop>${tr('从当天移除','Remove from day')}</button>`:`<button type="button" class="btn" data-newday>${tr('另选新日期','Add another day')}</button>`}
- </form>`)
+ </form>`);
+ previewHours()
 }
 function afterEdit(op){
  if(!updateTrip(op))return false;
@@ -129,15 +136,16 @@ document.addEventListener('submit',e=>{
  }
  if(form.id==='stopForm'){
   const day=fields.day.value,place=fields.place.value;
-  if(form.dataset.edit!=='true'&&dayById(day)?.stops.some(s=>s.place===place))return toast(tr('这一天已经有该地点','Already on this day'));
-  afterEdit({type:'stop',day,place,time:fields.time.value})
+  const original=form.dataset.edit==='true'?form.dataset.original:'';
+  if(original!==day&&dayById(day)?.stops.some(s=>s.place===place))return toast(tr('这一天已经有该地点','Already on this day'));
+  afterEdit({type:'stop',day,place,time:fields.time.value,original})
  }
 });
 document.addEventListener('click',e=>{
  const b=e.target.closest('button');if(!b)return;
  const d=b.dataset;
  if('day'in d)dayForm(d.day);
- else if(d.addstop)stopForm(d.addstop);
+ else if(d.addstop)stopForm(d.addstop,currentTrip()?.days.find(day=>day.date===d.arrivaldate)?.id);
  else if(d.choosestop)stopForm('',d.choosestop);
  else if(d.editstop)stopForm(d.editstop,d.which,true);
  else if('newday'in d)dayForm('',$('#stopForm').elements.place.value);
@@ -178,6 +186,7 @@ function setMode(shared){
 function refreshView(){
  if(!groupMode)return;
  saved=new Set((groupTrip?.hearts||[]).filter(byId));nav();
+ if(dialog.open&&$('#stopForm'))previewHours();
  if(page==='plan'){main.innerHTML=planPage();syncLabel()}
  else if(page==='saved'||page==='explore')drawCards();
  else if(page==='more')drawBudget();

@@ -106,8 +106,8 @@ const places = [
    25
   ],
   "r": "rain",
-  "en": "Daily 10:00–23:00. Fresh udon with optional tempura. Try an off-peak visit.",
-  "zh": "每日 10:00–23:00。现做乌冬面，天妇罗另选。避开正餐高峰。",
+  "en": "Fresh udon with optional tempura. Try an off-peak visit.",
+  "zh": "现做乌冬面，天妇罗另选。避开正餐高峰。",
   "url": "https://www.marugameudon.com/locations/waikiki/",
   "q": "Marugame Udon Waikiki, 2310 Kuhio Ave, Honolulu",
   "img": "udon"
@@ -132,8 +132,8 @@ const places = [
    5
   ],
   "r": "sun",
-  "en": "Nonresidents need a reservation even on foot. Normally 06:00–18:00, last entry 16:30. Allow time to walk from the bus stop.",
-  "zh": "非夏威夷居民须预约，即使步行进园也要订票。通常 06:00–18:00，最后入场 16:30。公交下车后预留进园步行时间。",
+  "en": "Nonresidents need reservations even on foot. Allow time to walk from the bus stop to the entrance.",
+  "zh": "非夏威夷居民步行入园也须预约。公交下车后预留步行到入口的时间。",
   "url": "https://dlnr.hawaii.gov/dsp/parks/oahu/diamond-head-state-monument/",
   "q": "Diamond Head State Monument Visitor Center, Honolulu",
   "book": "https://gostateparks.hawaii.gov/diamondhead",
@@ -236,8 +236,8 @@ const places = [
   ],
   "r": "mixed",
   "q": "Royal Grove Royal Hawaiian Center, Honolulu, HI",
-  "zh": "2026 年 11 月 21 日至 12 月 26 日，每周六 17:30–18:30。免费，提前到场，当天再看节目表。",
-  "en": "Saturdays 17:30–18:30, Nov 21–Dec 26, 2026. Free. Arrive early and check the calendar that day.",
+  "zh": "皇家夏威夷中心 Royal Grove 免费演出，建议提前到场。",
+  "en": "Free at The Royal Grove, Royal Hawaiian Center. Arrive early.",
   "url": "https://www.royalhawaiiancenter.com/events",
   "p": [
    0,
@@ -266,8 +266,8 @@ const places = [
   ],
   "r": "mixed",
   "q": "Leonard's Bakery 933 Kapahulu Ave, Honolulu, HI",
-  "zh": "总店每日 05:30–19:00。原味 $2.25，夹心 $2.75，按单个计。趁热吃。",
-  "en": "Main bakery daily 05:30–19:00. $2.25 plain or $2.75 filled, per piece. Best served warm.",
+  "zh": "Kapahulu 总店。原味 $2.25，夹心 $2.75，按单个计。趁热吃。",
+  "en": "Kapahulu bakery. $2.25 plain or $2.75 filled per piece. Best served warm.",
   "url": "https://leonardshawaii.com/menu/malasadas-and-doughnuts/",
   "p": [
    2.25,
@@ -296,8 +296,8 @@ const places = [
    38.95
   ],
   "r": "rain",
-  "en": "Daily 09:00–17:00. Check in by 16:00. Pick a date to see the rate. Special exhibits may cost extra.",
-  "zh": "每日 09:00–17:00，16:00 截止入馆。提前选日期查票价，特展可能另收费。",
+  "en": "Pick a date to check prices. Special exhibits may cost extra.",
+  "zh": "提前选日期查票价，特展可能另收费。",
   "url": "https://www.bishopmuseum.org/visit/tickets/",
   "q": "Bishop Museum, Oahu, Hawaii",
   "verified": true,
@@ -323,8 +323,8 @@ const places = [
    25
   ],
   "r": "sun",
-  "en": "Wed–Sun entry 06:45–13:30. Nonresident adult rate plus online fee. Book entry two days ahead, or up to a month ahead with transport.",
-  "zh": "周三至周日 06:45–13:30 入场。非居民成人另付线上手续费。单独门票提前两天预约，含接送可提前一个月。",
+  "en": "Nonresident adults pay an online fee. Reserve admission two days ahead, or up to a month ahead with transport.",
+  "zh": "非居民成人另付线上手续费。单独门票提前两天预约，含接送可提前一个月。",
   "url": "https://www.honolulu.gov/dpr/hanauma-bay-nature-preserve/",
   "q": "Hanauma Bay, Oahu, Hawaii",
   "verified": true,
@@ -353,8 +353,8 @@ const places = [
    0
   ],
   "r": "mixed",
-  "en": "Daily 10:00–21:00. Free entry. Dining hours vary. Check The Royal Grove calendar.",
-  "zh": "每日 10:00–21:00。商场可免费进入，餐厅时间各异。到 Royal Grove 看当天活动。",
+  "en": "Free entry. Check The Royal Grove calendar.",
+  "zh": "商场免费进入，到 Royal Grove 看当天活动。",
   "url": "https://www.royalhawaiiancenter.com/events",
   "q": "Royal Hawaiian Center, Oahu, Hawaii",
   "img": "hero",
@@ -385,7 +385,7 @@ const places = [
   "r": "mixed",
   "en": "Take a break by the banyan tree between shops and restaurants.",
   "zh": "购物和餐饮区之间有榕树庭院，可在树下休息。",
-  "url": "https://shopinternationalmarketplace.com/",
+  "url": "https://www.simon.com/mall/international-market-place/hours",
   "q": "International Market Place, Oahu, Hawaii",
   "img": "market",
   "verified": true
@@ -503,8 +503,8 @@ const places = [
    12
   ],
   "r": "mixed",
-  "en": "Normally 09:00–16:30 for entry, closes at 17:00. Indoor and outdoor exhibits. Check holiday changes.",
-  "zh": "通常 09:00–16:30 入场，17:00 闭馆。室内外都有展区，节假日查调整。",
+  "en": "Indoor and outdoor exhibits. Check for holiday and marathon changes.",
+  "zh": "室内外都有展区，节假日及马拉松期间查特别安排。",
   "url": "https://www.waikikiaquarium.org/visit/admission-information/",
   "q": "Waikīkī Aquarium, Oahu, Hawaii",
   "verified": true,
@@ -533,8 +533,8 @@ const places = [
    21
   ],
   "r": "sun",
-  "en": "Daily 10:00–16:00. Adult rate for ages 13+. Mostly outdoors.",
-  "zh": "每日 10:00–16:00。成人票适用于 13 岁及以上，户外为主。",
+  "en": "Adult rate for ages 13+. Mostly outdoors.",
+  "zh": "成人票适用于 13 岁及以上，户外为主。",
   "url": "https://www.honoluluzoo.org/visit/",
   "q": "Honolulu Zoo, Oahu, Hawaii",
   "verified": true,
@@ -560,8 +560,8 @@ const places = [
    0
   ],
   "r": "mixed",
-  "en": "Opens Dec 5, 2026. Grounds then open 08:00–22:00 daily during the festival. Go after dark. Check Santa’s Village dates and optional fees.",
-  "zh": "2026 年 12 月 5 日开幕，之后展区每日 08:00–22:00。建议天黑后去，圣诞老人村另查场次，部分活动收费。",
+  "en": "Visit after dark for the lights. Admission is free. Some attractions cost extra.",
+  "zh": "天黑后看灯展。入场免费，部分游乐项目另收费。",
   "url": "https://www.honolulucitylights.org/faq",
   "q": "Honolulu Hale, 530 S King St, Honolulu, Hawaii",
   "img": "lights",
@@ -587,8 +587,8 @@ const places = [
    28
   ],
   "r": "rain",
-  "en": "Audio tour starts Tue, Fri, Sat 09:00–15:30, Wed 13:00–15:00, Thu 13:00–14:00. Reserve a time in advance.",
-  "zh": "语音导览周二、五、六 09:00–15:30，周三 13:00–15:00，周四 13:00–14:00。建议提前选场次。",
+  "en": "Reserve a self-led audio tour. Mandarin is available. Check the palace calendar for other tours.",
+  "zh": "语音导览需预约，可选普通话。其他导览场次请查王宫日历。",
   "url": "https://www.iolanipalace.org/visit/tours-admission/self-led-audio-tours/",
   "q": "ʻIolani Palace, Oahu, Hawaii",
   "verified": true,
@@ -614,8 +614,8 @@ const places = [
    0
   ],
   "r": "mixed",
-  "en": "Usually 07:00–17:00. Free visitor center. Reserve the Arizona Memorial boat separately ($1 booking fee). Check bag rules.",
-  "zh": "通常 07:00–17:00。游客中心免费。亚利桑那纪念馆建议另约船票，每张预约费 $1。先查行李限制。",
+  "en": "Free visitor center. Reserve the Arizona Memorial boat separately ($1 booking fee). Check bag rules.",
+  "zh": "游客中心免费。亚利桑那纪念馆建议另约船票，每张预约费 $1。先查行李限制。",
   "url": "https://www.nps.gov/perl/planyourvisit/index.htm",
   "q": "Pearl Harbor Visitor Center, Oahu, Hawaii",
   "book": "https://www.recreation.gov/ticket/facility/233338",
@@ -642,8 +642,8 @@ const places = [
    42.99
   ],
   "r": "mixed",
-  "en": "08:00–16:00, last entry 15:00. Take the shuttle from Pearl Harbor Visitor Center. Rideshare cannot reach the ship.",
-  "zh": "08:00–16:00，最晚 15:00 入场。从珍珠港游客中心换乘接驳车，网约车无法直达。",
+  "en": "Take the shuttle from Pearl Harbor Visitor Center. Rideshare cannot reach the ship.",
+  "zh": "从珍珠港游客中心换乘接驳车，网约车无法直达。",
   "url": "https://ussmissouri.org/index.php/buy-tickets",
   "q": "Pearl Harbor Visitor Center, Honolulu, Hawaii",
   "verified": true,
@@ -699,8 +699,8 @@ const places = [
    25
   ],
   "r": "mixed",
-  "en": "Royal Hawaiian Center, level 2. Daily 05:00–22:00, kitchen until 21:30. Try an açaí bowl.",
-  "zh": "皇家夏威夷中心二楼，每日 05:00–22:00，厨房 21:30 收餐。试试巴西莓碗。",
+  "en": "Coffee and açaí bowls on level 2 of Royal Hawaiian Center.",
+  "zh": "皇家夏威夷中心二楼，主打咖啡和巴西莓碗。",
   "url": "https://www.islandvintagecoffee.com/pages/locations",
   "q": "Island Vintage Coffee Royal Hawaiian Center Honolulu",
   "img": "vintage"
@@ -728,8 +728,8 @@ const places = [
    15
   ],
   "r": "mixed",
-  "en": "Kiosk B-1 opposite The Royal Grove. Daily 10:00–22:00.",
-  "zh": "Royal Grove 对面 B-1 号亭，每日 10:00–22:00。",
+  "en": "Kiosk B-1 across from The Royal Grove.",
+  "zh": "Royal Grove 对面 B-1 号亭。",
   "url": "https://www.islandvintagecoffee.com/pages/locations",
   "q": "Island Vintage Shave Ice Royal Hawaiian Center Honolulu",
   "img": "ice"
@@ -757,8 +757,8 @@ const places = [
    35
   ],
   "r": "mixed",
-  "en": "Breakfast and lunch 07:00–14:00. Try loco moco. Confirm dinner hours with the restaurant.",
-  "zh": "早餐和午餐 07:00–14:00，试试 Loco Moco。晚餐时间请向店方确认。",
+  "en": "Try loco moco or an açaí bowl. Brunch and dinner menus differ.",
+  "zh": "可选 Loco Moco 或巴西莓碗，早午餐和晚餐菜单不同。",
   "url": "https://www.heavenly-waikiki.com/",
   "q": "Heavenly Island Lifestyle, Oahu, Hawaii",
   "img": "heavenly"
@@ -814,7 +814,7 @@ const places = [
   "r": "rain",
   "en": "Build-your-own poke bowl; suggested alternative, verify menu.",
   "zh": "自选生鱼饭；新增推荐，核对菜单。",
-  "url": "",
+  "url": "https://magurospot.com/",
   "q": "Maguro Spot, 2441 Kuhio Ave, Honolulu",
   "img": "poke"
  },
@@ -841,10 +841,10 @@ const places = [
    25
   ],
   "r": "mixed",
-  "en": "Search current location and hours before going; estimated meal cost.",
-  "zh": "先确认现有店址和营业时间；餐费估算。",
-  "url": "",
-  "q": "Five Star Shrimp Waikiki Hawaii",
+  "en": "In Waikiki Food Hall on level 3 of Royal Hawaiian Center. Choose garlic or spicy shrimp.",
+  "zh": "皇家夏威夷中心三楼 Waikiki Food Hall 内，可选蒜蓉虾或辣虾。",
+  "url": "https://waikikifoodhall.com/shop/5starshrimp.php",
+  "q": "Five Star Shrimp Waikiki Food Hall Royal Hawaiian Center Honolulu",
   "img": "shrimp"
  },
  {
@@ -941,7 +941,7 @@ const places = [
   "r": "rain",
   "en": "Rainy-day option; check movie release, showtimes and tickets.",
   "zh": "雨天备选；核对电影上映及场次。",
-  "url": "https://www.consolidatedtheatres.com/",
+  "url": "https://consolidatedtheatres.com/ward/",
   "q": "Consolidated Theatres Ward with TITAN LUXE, Honolulu",
   "img": "movie"
  },
@@ -968,8 +968,8 @@ const places = [
    0
   ],
   "r": "rain",
-  "en": "Free, Tue–Sat 10:00–17:00. Closed on federal holidays and Tuesdays following a Monday holiday.",
-  "zh": "周二至周六 10:00–17:00，免费。联邦假日及周一假日的次日闭馆。",
+  "en": "Free. Closed on federal holidays and Tuesdays following a Monday holiday.",
+  "zh": "免费。联邦假日及周一假日的次日闭馆。",
   "url": "https://www.hiarmymuseumsoc.org/",
   "q": "U.S. Army Museum of Hawaiʻi, Oahu, Hawaii",
   "img": "armymuseum",
@@ -1022,8 +1022,8 @@ const places = [
   ],
   "r": "rain",
   "q": "Honolulu Museum of Art, Honolulu, HI",
-  "zh": "周三、四、六、日 10:00–18:00，周五至 21:00。周一、二闭馆。节假日或包场先看公告。",
-  "en": "Wed, Thu, Sat, Sun 10:00–18:00. Fri until 21:00. Closed Mon–Tue. Check holiday and private closures.",
+  "zh": "节假日或包场先看公告。",
+  "en": "Check for holiday changes and private closures.",
   "url": "https://www.honolulumuseum.org/visit-homa-ntwf",
   "p": [
    25,

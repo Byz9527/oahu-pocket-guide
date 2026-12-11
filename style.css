@@ -24,3 +24,27 @@ dialog{padding:0;border:0;background:white;color:var(--ink);border-radius:23px;w
 .field textarea{display:block;margin-top:6px;width:100%;font:16px/1.55 system-ui;background:#fff;border:1px solid #cddbd7;border-radius:12px;padding:10px;resize:vertical;color:var(--ink)}
 #sheet form,#sheet .field,#sheet select,.fields label,.stack>*{min-width:0}#sheet input[type=date],#sheet input[type=time]{display:block;min-width:0;max-width:100%;appearance:none}
 @media(max-width:410px){nav button span{padding:3px 10px}nav button{font-size:11px}.originLine{font-size:14px}.groupStrip{gap:4px;font-size:13px}.groupStrip button{font-size:13px}}
+.hoursToolbar,.weekRow{display:flex;align-items:center;justify-content:space-between;gap:8px}
+.hoursToolbar{margin:-4px 0 14px;border-block:1px solid var(--edge)}
+.hoursToolbar .text{min-height:44px;font-size:14px}
+.hoursToolbar .text:first-child{text-align:left}
+.hoursToolbar .text:last-child{flex:none}
+.hourLine{display:flex;align-items:flex-start;gap:6px;font-weight:600;line-height:1.5;font-size:14px;color:var(--teal);margin-top:9px;overflow-wrap:anywhere}
+.hourLine svg,.mini .hourLine svg{width:16px;height:16px;margin-top:2px;color:inherit}
+.hourLine strong{display:block;margin-top:2px}
+.hourLine.conflict{color:#953c16;background:#fff0df;border-radius:9px;padding:6px 8px}
+.copy .metrics{margin-top:9px}
+.mini .hourLine{font-size:13px;margin-top:6px;gap:5px}
+.mini .hourLine>span{display:block;flex:1}
+.hoursBox,#hoursPreview{background:#f1f7f4;padding:12px 14px;border-radius:14px}
+.detail .hoursBox .bar{margin:0}
+.hoursBox .hourLine,#hoursPreview .hourLine{margin:3px 0 5px}
+.hoursBox p{font-size:14px;margin:8px 0 2px}
+.weekRow{font-size:14px;color:var(--muted);margin-top:7px}
+.weekRow b{flex:none;color:var(--ink);font-variant-numeric:tabular-nums}
+#hoursPreview .row{margin-top:6px}
+#hoursPreview small{display:block;margin-top:8px}
+#stopForm [hidden]{display:none}
+#hoursDateForm{margin-top:18px}
+#hoursDateForm input{min-width:0}
+@media(max-width:365px){.hoursToolbar .text{font-size:13px}.stopRow .mini img{width:45px;height:46px}.dayPanel{padding-inline:12px}}

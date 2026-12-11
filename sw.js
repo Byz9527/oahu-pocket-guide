@@ -1,6 +1,6 @@
 importScripts('./credits.js');
-const prefix='oahu-pocket-', version=prefix+'20261211-3';
-const files=['./','./index.html','./join.html','./style.css','./app.js','./plan.js','./live.js','./places.js','./credits.js','./app.webmanifest','./icon-180.png','./icon-192.png','./icon-512.png',...credits.map(([id])=>'./img/'+id+'.webp')];
+const prefix='oahu-pocket-', version=prefix+'20261211-4';
+const files=['./','./index.html','./join.html','./style.css','./app.js','./hours.js','./plan.js','./live.js','./places.js','./credits.js','./app.webmanifest','./icon-180.png','./icon-192.png','./icon-512.png',...credits.map(([id])=>'./img/'+id+'.webp')];
 self.addEventListener('install',event=>event.waitUntil((async()=>{
  const cache=await caches.open(version);
  await cache.addAll(files.map(f=>new Request(f,{cache:'reload'})));
