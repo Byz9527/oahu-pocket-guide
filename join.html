@@ -1,0 +1,24 @@
+<!doctype html><html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="referrer" content="no-referrer"><title>Oʻahu · 同行邀请</title><style>body{margin:12vh auto;width:min(90%,32rem);background:#f8f9f5;color:#14594f;font:17px/1.6 system-ui}button{font:inherit;padding:.6em 1em}</style></head><body><h1>Oʻahu</h1><p id="status">正在打开同行计划… Opening your group plan…</p><button id="retry" hidden>重试 · Retry</button><script>
+const destination='./'+location.hash;
+async function openGuide(){
+ try{
+  if('serviceWorker' in navigator){
+   const reg=await navigator.serviceWorker.getRegistration(new URL('./',location.href));
+   if(reg?.active){
+    await reg.update();
+    const worker=reg.installing||reg.waiting;
+    if(worker&&worker.state!=='activated')await new Promise((resolve,reject)=>{
+     const timer=setTimeout(()=>reject(Error()),65000);
+     function check(){if(worker.state==='activated'||worker.state==='redundant'){clearTimeout(timer);worker.removeEventListener('statechange',check);worker.state==='activated'?resolve():reject(Error())}}
+     worker.addEventListener('statechange',check);check()
+    })
+   }
+  }
+  location.replace(destination)
+ }catch{
+  document.querySelector('#status').textContent='请联网后重试。Connect to the internet and try again.';
+  document.querySelector('#retry').hidden=false
+ }
+}
+document.querySelector('#retry').onclick=()=>location.reload();openGuide();
+</script></body></html>
