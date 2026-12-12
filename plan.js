@@ -61,8 +61,8 @@ function updateTrip(op){
 const fmtDay=d=>new Date(d.date+'T12:00:00-10:00').toLocaleDateString(tr('zh-CN','en-US'),{timeZone:'Pacific/Honolulu',month:'short',day:'numeric',weekday:'short'});
 const dayTitle=d=>d.title??tr(d.z,d.e)??'';
 const dayNote=d=>d.note??tr(d.nz,d.ne)??'';
-function dayCard(d){
- return `<section class="panel dayPanel">
+function dayCard(d,idxDay){
+ return `<section class="panel dayPanel" id="draft-${idxDay}">
  <div class="bar"><b class="dayDate">${esc(fmtDay(d))}</b><button class="text" data-day="${esc(d.id)}">${tr('编辑','Edit')}</button></div>
  <h2>${esc(dayTitle(d))}</h2>
  ${dayNote(d)?`<p class="dayNote">${esc(dayNote(d))}</p>`:''}
@@ -79,7 +79,8 @@ function planPage(){
  return intro(heading,groupMode?tr('同行草稿 · 夏威夷时间。时间和顺序暂定，按当天情况调整。群聊标记仅供参考。','Group draft · Hawaiʻi time. Times, order and group picks are tentative.'):tr('个人草稿 · 夏威夷时间。可以随时调整，只保存在本机。','Personal draft · Hawaiʻi time. Edit freely on this device.'))+teamBar()+`<div id="days">
  ${!doc?`<div class="panel empty">${tr('等待加载同行计划','Waiting for the group plan')}<p><button class="text" data-syncnow>${tr('重试','Retry')}</button></p></div>`:`
  <div class="bar section"><b>${days.length?esc(days[0].date.slice(0,4))+' · HST':tr('还没有安排','No dates yet')}</b><button class="pill primary" data-day="">＋ ${tr('添加日期','Add day')}</button></div>
- ${groupMode&&doc.picks.length?`<div class="panel picks"><div class="bar"><b>${tr('原群聊计划','Original group picks')}</b><button data-allpicks class="text">${tr('查看地点','See places')}</button></div><div class="row wrap">${doc.picks.map(byId).filter(Boolean).map(p=>`<button class="pill" data-place="${p.id}">${esc(title(p))}</button>`).join('')}</div></div>`:''}
+ ${groupMode&&doc.picks.length?`<details class="picks"><summary>${tr('原群聊计划','Original group picks')} · ${doc.picks.length}</summary><div class="row wrap">${doc.picks.map(byId).filter(Boolean).map(p=>`<button class="pill" data-place="${p.id}">${esc(title(p))}</button>`).join('')}</div><button data-allpicks class="text">${tr('查看地点','See places')} ${I('arrow')}</button></details>`:''}
+ ${days.length>1?`<div class="dateRail">${days.map((d,i)=>`<a href="#draft-${i}" data-jump="${i}"><b>${esc(fmtDay(d))}</b><small>${d.stops.length}${tr(' 站',' stops')}</small></a>`).join('')}</div>`:''}
  ${days.some(d=>d.stops.length)?startSwitch():''}
  <div class="grid daysGrid">${days.map(dayCard).join('')}</div>
  ${days.some(d=>d.stops.length)?`<p class="small">${tr('公交为白天班表抽样，路程均为估算。点两站之间的时间可试算到达时间。','Travel estimates use daytime bus samples. Tap between stops to try a departure time.')}</p>${routeSources()}`:''}
@@ -145,6 +146,8 @@ document.addEventListener('submit',e=>{
  }
 });
 document.addEventListener('click',e=>{
+ const anchor=e.target.closest('[data-jump]');
+ if(anchor){e.preventDefault();$('#draft-'+anchor.dataset.jump)?.scrollIntoView();return}
  const b=e.target.closest('button');if(!b)return;
  const d=b.dataset;
  if('day'in d)dayForm(d.day);
@@ -193,6 +196,7 @@ function refreshView(){
  if(page==='plan'){main.innerHTML=planPage();syncLabel()}
  else if(page==='saved'||page==='explore')drawCards();
  else if(page==='more')drawBudget();
+ else if(page==='now'){updateNow();syncLabel()}
  const btn=$('#sheet [data-save]');if(btn){const on=saved.has(btn.dataset.save);btn.classList.toggle('loved',on);btn.setAttribute('aria-pressed',String(on))}
 }
 function report(z,e,warn=false){syncText=[z,e];syncWarning=warn;syncLabel()}
@@ -261,7 +265,7 @@ async function syncGroup(){
  }finally{working=false}
 }
 if(hasGroup()){
- if(groupId)page='plan';
+ if(groupId)page='now';
  groupMode=!!groupId||storage.read('mode',true);
  storage.write('invite',inviteKey);storage.write('mode',groupMode);
  groupTrip=cached.doc||null;

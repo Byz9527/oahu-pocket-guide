@@ -82,7 +82,9 @@ function paintLive(){
  panel.innerHTML=`<section class="panel"><h3>${tr('气象警报','Weather alerts')} · NWS</h3>${alerts(a)}</section><div class="grid" style="margin-top:15px"><section class="panel">${forecast(wx)}</section><section class="panel"><h2>${tr('外海模型','Offshore model')}</h2>${ocean(sea)}<p class="notice warn">${tr('外海波高不能反映岸边碎浪、离岸流或下水安全。以现场警示和救生员意见为准。','Offshore waves do not describe shore break, rip currents or swimming safety. Follow posted signs and lifeguards.')}</p>${links([['https://oceansafety.hawaii.gov/','海滩与救生员','Beach conditions','夏威夷州海洋安全','Hawaiʻi Ocean Safety'],['https://marine.weather.gov/product.php?issuedby=HFO&product=SRF&site=MQT','分海岸浪况','Surf by shore','NWS Honolulu','NWS Honolulu'],[`https://forecast.weather.gov/MapClick.php?lat=${lat}&lon=${lon}`,'当地预报与警报','Local forecast & alerts','美国国家气象局','National Weather Service'],['https://www.weather.gov/hfo/','区域与海洋警报','Regional & marine warnings','NWS Honolulu','NWS Honolulu']])}</section></div><p class="small foot">${tr('天气及海况为数值模型估计，非现场观测。数据来自','Weather and sea data are model estimates. Sources')} ${link('https://open-meteo.com/','Open-Meteo','inline')} · ${link('https://open-meteo.com/en/docs/marine-weather-api','Marine · DWD / NOAA / Copernicus Marine','inline')} · ${link('https://creativecommons.org/licenses/by/4.0/','CC BY 4.0','inline')} · NWS</p>`
 }
 setInterval(()=>{const clock=$('.clock');if(clock)clock.textContent=timeHST()+' HST';if(!document.hidden){refresh();paintLive()}},60000);
+function tickNow(){if(!document.hidden){const clock=$('.clock');if(clock)clock.textContent=timeHST()+' HST';if(page==='now')updateNow()}}
+setInterval(tickNow,15000);
 window.addEventListener('online',()=>refresh(true));
 window.addEventListener('offline',paintLive);
-document.addEventListener('visibilitychange',()=>{if(!document.hidden)refresh()});
+document.addEventListener('visibilitychange',()=>{if(!document.hidden){tickNow();refresh()}});
 render();refresh();

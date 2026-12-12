@@ -19,6 +19,10 @@ if(fragment.has('start')||fragment.has('group')){
  if(value){originText=value;persist()}
 }
 const icons={
+ now:'M3 17h18M6 21h12M6 14a6 6 0 0 1 12 0M12 2v2M3.5 5.5 5 7M20.5 5.5 19 7M1 13h2M21 13h2',
+ navigate:'M21 3 3 10.5 11 13l2.5 8L21 3Z',
+ car:'M3 12 5 6q.4-1 2-1h10q1.5 0 2 1l2 6v6H3v-6Zm0 0h18M5 18v2M19 18v2M7 15h.5M17 15h.5',
+ info:'M22 12a10 10 0 1 1-20 0 10 10 0 1 1 20 0M12 11v5M12 7.5v.4',
  plan:'M4 5h16v16H4zM8 3v4M16 3v4M4 10h16M8 14h2M14 14h2M8 17h2',
  logo:'M2 15Q5 12 9 15T16 15T22 15M2 20Q5 17 9 20T16 20T22 20M6 11a6 6 0 0 1 12 0M12 1v1M3.5 4l1 1M20.5 4l-1 1M1 10h1M22 10h1',
  pin:'M20 10c0 6-8 12-8 12S4 16 4 10a8 8 0 0 1 16 0M15 10a3 3 0 1 1-6 0 3 3 0 1 1 6 0',
@@ -48,8 +52,12 @@ const I=k=>`<svg viewBox="0 0 24 24" aria-hidden="true"><path d="${icons[k]}"/><
 const link=(url,label,cls='btn')=>`<a class="${cls}" href="${esc(url)}" target="_blank" rel="noopener noreferrer">${label}</a>`;
 const cats={all:['全部','All'],beach:['海滩公园','Beaches'],food:['美食','Food'],hike:['徒步','Hikes'],water:['水上','Ocean'],activity:['体验','Tours'],culture:['文化室内','Culture'],shop:['购物','Shops'],event:['活动','Events']};
 const areas={near:['威基基','Waikīkī'],city:['檀香山','Honolulu'],east:['东岸及东北','East coast'],kailua:['凯卢阿','Kailua'],far:['珍珠港','Pearl Harbor']};
-const pages={explore:['探索','Explore'],plan:['计划','Plan'],bus:['出行','Transit'],saved:['收藏','Saved'],live:['天气','Weather'],more:['工具','Tools']};
-let page='explore',zone=0,toastTimer,installPrompt;
+const pages={now:['现在','Now'],explore:['探索','Explore'],plan:['计划','Plan'],saved:['收藏','Saved'],more:['工具','Tools']};
+let page='now',zone=0,toastTimer,installPrompt;
+const toolsOpen=()=>['bus','live','more'].includes(page);
+function toolLinks(){
+ return `<div class="toolTabs">${[['live','天气与海况','Weather'],['bus','交通','Transit'],['more','旅行工具','Tools']].map(([k,z,e])=>`<button data-page="${k}" aria-pressed="${k===page}">${I(k)}${tr(z,e)}</button>`).join('')}</div>`
+}
 const defaults={cat:'all',q:'',a:'',weather:'',mode:'',time:'',cost:'',sort:''};
 let f={...defaults};
 const money=x=>'$'+Number(x).toLocaleString('en-US',{maximumFractionDigits:2});
@@ -67,23 +75,25 @@ function modal(name,body){
 }
 dialog.onclose=()=>{if($('#toast'))document.body.append($('#toast'))};
 function nav(){
- $('nav').innerHTML=Object.entries(pages).map(([k,v])=>`<button data-page="${k}" ${k===page?'class="active" aria-current="page"':''}><span>${I(k)}${k==='saved'&&saved.size?`<i>${saved.size}</i>`:''}</span>${L(v)}</button>`).join('')
+ $('nav').innerHTML=Object.entries(pages).map(([k,v])=>`<button data-page="${k}" ${(k===page||k==='more'&&toolsOpen())?'class="active" aria-current="page"':''}><span>${I(k)}${k==='saved'&&saved.size?`<i>${saved.size}</i>`:''}</span>${L(v)}</button>`).join('')
 }
 function header(){
  document.documentElement.lang=tr('zh-CN','en');
  document.title='Oʻahu · '+tr('欧胡岛漫游','Island Guide');
- $('header').innerHTML=`<div class="row"><button class="brand" data-page="explore">${I('logo')}Oʻahu</button><span class="clock">${timeHST()} HST</span></div><div class="row"><button class="round ${originText?'on':''}" data-origin aria-label="${tr('导航起点','Route origin')}">${I('pin')}</button><button class="pill" data-lang>${I('globe')}${tr('EN','中文')}</button></div>`
+ $('header').innerHTML=`<div class="row"><button class="brand" data-page="now">${I('logo')}Oʻahu</button><span class="clock">${timeHST()} HST</span></div><div class="row"><button class="headSearch" data-searchhome aria-label="${tr('搜索地点','Search places')}">${I('search')}</button><button class="pill" data-lang>${I('globe')}${tr('EN','中文')}</button></div>`
 }
 function render(){
+ document.body.dataset.page=page;
  header();nav();
+ $('#banner').innerHTML=page==='now'?`<section class="hero"><div class="kicker">OʻAHU &nbsp; / &nbsp; <span id="nowDate"></span></div><h1>${tr('现在去哪儿？','Where to next?')}</h1><button data-page="live" class="weather" id="summary"></button></section>`:'';
  paintOrigin();
- main.innerHTML=({explore,plan:planPage,bus:transportPage,saved:savedPage,live:weatherPage,more:toolsPage})[page]();
+ main.innerHTML=(toolsOpen()?toolLinks():'')+({now:nowPage,explore,plan:planPage,bus:transportPage,saved:savedPage,live:weatherPage,more:toolsPage})[page]();
  if(page==='explore'||page==='saved')drawCards();
  if(page==='more')drawBudget();
- paintLive();syncLabel();
+ paintLive();syncLabel();updateNow();
  if(page==='explore'){const el=$('.chips .active');$('.chips').scrollLeft=Math.max(0,el.offsetLeft-100)}
 }
-function go(k){dialog.close();page=k;render();window.scrollTo(0,0);if(k==='live')refresh()}
+function go(k){dialog.close();if(k==='now')showMoreNow=false;page=k;render();window.scrollTo(0,0);if(k==='live')refresh()}
 function heart(p){return `<button class="fav round" data-save="${p.id}" aria-pressed="${saved.has(p.id)}" aria-label="${tr('收藏','Save')} ${esc(title(p))}">${I('saved')}</button>`}
 function card(p){
  const [mode,range]=cardTime(p,page==='explore'&&f.mode==='walk');
@@ -106,11 +116,11 @@ function drawCards(){
 }
 const activeFilters=()=>['a','weather','mode','time','cost','sort'].filter(k=>f[k]).length;
 function explore(){
- return `<section class="hero"><div class="kicker">HAWAIʻI &nbsp; / &nbsp; OʻAHU</div><h1>${tr('今天去哪儿？','Where to today?')}</h1><button data-page="live" class="weather" id="summary"></button></section>
+ return `<div class="libraryTitle"><h1>${tr('探索欧胡岛','Explore Oʻahu')}</h1><button class="text" data-page="now">${I('now')}${tr('现在推荐','Picks now')}</button></div>
  <div class="search">${I('search')}<input type="search" aria-label="${tr('搜索','Search')}" id="q" value="${esc(f.q)}" placeholder="${tr('搜索景点、美食或区域','Search places')}"><button class="pill tint" data-filter>${I('filter')}${tr('筛选','Filter')} ${activeFilters()||''}</button></div>
  ${groupMode?`<div class="groupStrip"><button data-page="plan">${I('plan')} ${tr('同行计划','Group plan')} · <span data-sync></span></button><button class="text" data-chatonly>${chatOnly?tr('全部地点','All places'):tr('只看群聊','Group picks')}</button></div>`:''}
  <div class="chips">${Object.entries(cats).map(([k,v])=>`<button data-cat="${k}" aria-pressed="${f.cat===k}" class="${f.cat===k?'active':''}">${I(k)}${L(v)}</button>`).join('')}</div>
- <div class="bar section"><h2>${tr('探索欧胡岛','Explore Oʻahu')}<span id="count"></span></h2><button class="text" data-filter>${I('sort')}${f.sort==='near'?tr('路程最短','Shortest trip'):f.sort==='cheap'?tr('价格最低','Lowest price'):tr('推荐顺序','Recommended')}</button></div>
+ <div class="bar section"><h2>${tr('地点','Places')}<span id="count"></span></h2><button class="text" data-filter>${I('sort')}${f.sort==='near'?tr('路程最短','Shortest trip'):f.sort==='cheap'?tr('价格最低','Lowest price'):tr('推荐顺序','Recommended')}</button></div>
  ${browseHours()}<div id="cards" class="cards"></div>${foot()}`
 }
 function foot(){return `<div class="small foot">${tr('路程按附近路网和白天班表估算，非实时。≈ 表示预估人均费用。菜品、活动和周边照片仅作参考。','Nearby road and daytime schedule estimates, not live traffic. ≈ marks estimated costs per person. Food, activity and area images are illustrative.')} <button class="text" data-credits>${tr('图片来源与许可','Photos & licenses')}</button>${routeSources()}</div>`}
@@ -235,6 +245,7 @@ document.addEventListener('click',async e=>{
  else if('close'in d)dialog.close();
  else if(d.page)go(d.page);
  else if('lang'in d){en=!en;persist();render()}
+ else if('searchhome'in d){go('explore');$('#q').focus();$('#q').select()}
  else if('origin'in d)originModal(d.origin);
  else if('clear'in d){$('#originForm input').value='';$('#originForm').requestSubmit()}
  else if('reset'in d){f={...defaults};chatOnly=false;go('explore')}
@@ -245,7 +256,7 @@ document.addEventListener('click',async e=>{
   const k=d.save;
   if(groupMode){if(!canEdit())return;updateTrip({type:'heart',place:k,value:!saved.has(k)})}
   else{saved.has(k)?saved.delete(k):saved.add(k);persist()}
-  nav();
+  nav();updateNow();
   document.querySelectorAll('[data-save="'+k+'"]').forEach(el=>{el.setAttribute('aria-pressed',String(saved.has(k)));el.classList.toggle('loved',saved.has(k))});
   if(page==='saved')drawCards();if(page==='more')drawBudget();
   if(temporary)toast(tr('存储受限，仅当前页面有效','Storage unavailable. Session only.'))

@@ -66,13 +66,19 @@ function originStatus(){
  return tr('按起点附近路网估算','Estimates from nearby roads')
 }
 function paintOrigin(){
- $('#routeStart').innerHTML=`<button class="originLine" data-origin>${I('pin')}<b>${tr('起点','From')}</b><span>${esc(originName())}</span><em>${tr('更改','Edit')}</em></button>
- <div class="locationInfo"><small>${esc(originStatus())}</small><button class="text" data-gps>${follow?tr('停止定位','Stop GPS'):tr('跟随定位','Use GPS')}</button></div>`
+ const preview=!follow&&!originText;
+ $('#routeStart').innerHTML=`<div class="originTray">
+ <button class="originLine" data-origin aria-label="${tr('更改起点','Edit start')}"><span class="pinDisc">${I('pin')}</span>
+ <span class="originWords"><small>${preview?tr('参考起点','Preview start'):tr('出发地','Starting from')} · ${tr('更改','Edit')}</small>
+ <b>${preview?tr('威基基海滩','Waikīkī Beach'):esc(originName())}</b></span></button>
+ <div class="locationInfo"><button class="text" data-gps>${I('navigate')}${follow?tr('停止定位','Stop GPS'):tr('跟随定位','Use GPS')}</button></div></div>
+ ${follow||originText&&!localStart().roads.length?`<div class="locNote">${esc(originStatus())}</div>`:''}`
 }
 function gpsRefresh(){
  paintOrigin();
  if(page==='plan'){main.innerHTML=planPage();syncLabel()}
- if(page==='bus')main.innerHTML=transportPage();
+ if(page==='bus')main.innerHTML=toolLinks()+transportPage();
+ if(page==='now')updateNow();
  if(page==='explore'||page==='saved')drawCards();
  if(dialog.open&&$('#legFrom')?.value==='here')showComparison();
  const box=$('[data-startinfo]');
